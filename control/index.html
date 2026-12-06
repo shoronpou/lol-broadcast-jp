@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoL 中継 操作</title>
+<style>
+  :root { --bg: #0f1115; --panel: #171a21; --line: #2a2f3a; --text: #e8e8ea; --dim: #9aa0aa; --blue: #1a7ee0; --red: #e2283b; --gold: #d9b45c; --ok: #3fb950; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Yu Gothic UI", "Segoe UI", sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 2; }
+  header h1 { font-size: 16px; margin: 0; }
+  .pill { padding: 2px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .pill.scene { font-weight: 700; }
+  .pill.bad { border-color: var(--red); color: #ff8a95; }
+  main { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; padding: 14px 16px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  h2 { font-size: 13px; color: var(--dim); margin: 0 0 8px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+  button { background: #222733; color: var(--text); border: 1px solid #343b4a; border-radius: 6px; padding: 10px 8px; font: inherit; cursor: pointer; text-align: left; }
+  button:hover { border-color: #56607a; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  #srcnote { color: #ff8a95; }
+  button kbd { float: right; color: var(--dim); font: 12px ui-monospace, monospace; }
+  button.emergency { background: #5a1520; border-color: var(--red); font-weight: 700; grid-column: 1 / -1; text-align: center; font-size: 16px; }
+  button.blue { border-color: var(--blue); } button.red { border-color: var(--red); }
+  button.on { outline: 2px solid var(--gold); }
+  .players { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, auto); grid-auto-flow: column; gap: 6px; }
+  .players button { display: flex; align-items: center; gap: 8px; padding: 6px; }
+  .players img { width: 28px; height: 28px; }
+  label { display: block; color: var(--dim); font-size: 12px; margin: 6px 0 2px; }
+  input, select { width: 100%; background: #0c0e12; color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 6px 8px; font: inherit; }
+  .row { display: flex; gap: 8px; } .row > * { flex: 1; }
+  pre { margin: 0; white-space: pre-wrap; font: 12px/1.5 ui-monospace, monospace; color: var(--dim); max-height: 260px; overflow: auto; }
+  .note { color: var(--dim); font-size: 12px; margin-top: 6px; }
+  .broadcast { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .broadcast[hidden] { display: none; }
+  #broadcastToggle { min-height: 44px; padding: 8px 14px; border-color: var(--gold); font-weight: 700; }
+  #broadcastToggle[aria-pressed="true"] { background: #173424; border-color: var(--ok); }
+  #broadcastToggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  #broadcastState { margin-left: 8px; }
+  #broadcastStatus, #broadcastError, #broadcastAuto { margin: 0; }
+  #broadcastStatus, #broadcastAuto { color: var(--dim); }
+  #broadcastAuto[hidden] { display: none; }
+  #broadcastError { color: #ff8a95; }
+</style>
+</head>
+<body>
+<header>
+  <h1>LoL 日本語中継 操作</h1>
+  <span class="pill scene" id="scene">–</span>
+  <span class="pill" id="clock">–</span>
+  <span class="pill" id="src">–</span>
+  <span class="pill" id="lock" hidden>固定中</span>
+</header>
+<div id="broadcast" class="broadcast">
+  <button type="button" id="broadcastToggle" aria-pressed="false" aria-describedby="broadcastStatus" disabled title="オフにすると、次に LoL を開いても配信・OBS は自動で始まりません。オンにすると LoL を開くたびに自動で配信します">LoL 配信 <span id="broadcastState" aria-hidden="true">–</span></button>
+  <p id="broadcastStatus" role="status">中継の状態を確認しています…</p>
+  <p id="broadcastAuto" hidden></p>
+  <button type="button" id="broadcastHold" hidden></button>
+  <p id="broadcastError" role="alert" hidden></p>
+</div>
+<div id="ap" style="padding:6px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--dim)" title="試合に応じた OBS の全自動（autopilot）。人が触らなくても動きます">自動運転: 確認中…</div>
+<main>
+  <div style="display:grid;gap:14px">
+    <section>
+      <h2>場面</h2>
+      <div class="grid">
+        <button class="emergency" data-op="emergency-live">生へ戻す（緊急） <kbd>Esc</kbd></button>
+        <button data-op="live">生 <kbd>L</kbd></button>
+        <button data-op="fight">交戦 <kbd>F</kbd></button>
+        <button data-replay="8">直前8秒をリプレイ <kbd>R</kbd></button>
+        <button data-replay="8" data-split="1">分割 生＋リプレイ <kbd>S</kbd></button>
+        <button data-op="replay-end">リプレイ終了 <kbd>E</kbd></button>
+        <button data-op="split-live">分割 本人＋味方</button>
+        <button data-op="waiting">待機 <kbd>W</kbd></button>
+        <button data-op="intro">試合紹介</button>
+        <button data-op="picks">ピック</button>
+        <button data-op="stats">試合後の統計</button>
+        <button data-op="desk">締め</button>
+        <button data-op="lock" id="btnLock">場面を固定</button>
+      </div>
+      <p class="note" id="srcnote"></p>
+      <p class="note">試合終了（GameEnd）後の勝敗は、本人視点なら自動で出ます（Live Client の Result と本人のチームから。LCU の結果と食い違えば出しません）。観戦などで自動で出ないときだけ、Program でネクサスの破壊を見てから下の「勝利を確認」を押します。</p>
+    </section>
+    <section>
+      <h2>決着</h2>
+      <div class="grid">
+        <button class="blue" data-nexus="ORDER">青の勝利を確認</button>
+        <button class="red" data-nexus="CHAOS">赤の勝利を確認</button>
+      </div>
+    </section>
+    <section>
+      <h2>注目する選手（左下の詳細・カメラ）<span class="note"> 1〜0 キー</span></h2>
+      <div class="players" id="players"></div>
+    </section>
+  </div>
+  <div style="display:grid;gap:14px;align-content:start">
+    <section>
+      <h2>データの取得元</h2>
+      <div class="row">
+        <button data-source="live">実機（ローカル API）</button>
+        <button data-source="fixture-spectator">模擬・観戦</button>
+        <button data-source="fixture-pov">模擬・本人視点</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button data-layout="broadcast">観戦レイアウト</button>
+        <button data-layout="pov">本人視点レイアウト</button>
+      </div>
+    </section>
+    <section>
+      <h2>番組の表記</h2>
+      <div class="row">
+        <div><label>青チーム名</label><input id="nB" maxlength="12" placeholder="BLUE"></div>
+        <div><label>補足</label><input id="tB" maxlength="8"></div>
+      </div>
+      <div class="row">
+        <div><label>赤チーム名</label><input id="nR" maxlength="12" placeholder="RED"></div>
+        <div><label>補足</label><input id="tR" maxlength="8"></div>
+      </div>
+      <label>番組名</label><input id="show" maxlength="40" placeholder="LoL 日本語中継">
+      <div style="margin-top:8px"><button id="saveNames">表記を反映</button></div>
+    </section>
+    <section>
+      <h2>実況・解説の音声</h2>
+      <p id="castRoute" class="note" style="font-size:14px;color:var(--text)">–</p>
+      <p id="castRoles" class="note"></p>
+      <div class="row" style="margin-top:8px">
+        <button id="castStop">声を今すぐ止める</button>
+        <button id="castRecheck">経路を確かめ直す</button>
+        <button id="castProfile" title="動いている OBS を LoL 用プロファイルへ切り替えます。配信・録画中は切り替えられません">OBS を LoL 用プロファイルへ</button>
+        <button id="castTest" title="実況の声を 1 本だけ出します。本人の耳には出ません（OBS の CASTER から仮想音声出力へ）。試合中は出しません">テスト音声</button>
+      </div>
+      <p id="castTestResult" class="note" style="font-size:14px;color:var(--text)"></p>
+      <p class="note">友達に聞こえるか確かめるには、Discord で OBS の「プロジェクター」ウィンドウを「アプリの音声」つきで共有し、「テスト音声」を押してください。</p>
+      <p class="note">実況・解説は音声経路の確認後、OBS の配信・録画用ミックスに入ります。</p>
+    </section>
+    <section>
+      <h2>観戦を終える（ロビーを映さない）</h2>
+      <button id="leave" style="width:100%;text-align:center">観戦を終える準備（待機画面へ切替→Program を確認）</button>
+      <p id="leaveNote" class="note">押すと待機画面に切り替え、OBS の Program が覆われたのを確かめてから「抜けてよい」と出ます。出るまでゲームを閉じないでください。</p>
+    </section>
+    <section>
+      <h2>状態</h2>
+      <pre id="status">–</pre>
+    </section>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  let last = null;
+  const SCENE_JA = { waiting: "待機", intro: "試合紹介", picks: "ピック", live: "生", fight: "交戦", objective: "オブジェクト", replay: "リプレイ", "split-live": "分割（生）", "split-replay": "分割（リプレイ）", ending: "決着待ち", result: "勝敗", stats: "統計", desk: "締め" };
+  const post = (path, body) => fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => null);
+  const op = (cmd, arg) => post("/api/op", { cmd, arg });
+  const broadcastToggle = $("#broadcastToggle");
+  const broadcastStatus = $("#broadcastStatus");
+  const broadcastError = $("#broadcastError");
+  let broadcastEnabled = null;
+  let broadcastChanging = false;
+  let broadcastRevision = 0;
+  function showBroadcast(data) {
+    broadcastEnabled = data.enabled;
+    broadcastToggle.setAttribute("aria-pressed", String(data.enabled));
+    $("#broadcastState").textContent = data.enabled ? "オン" : "オフ";
+    const status = `${data.enabled ? "オン" : "オフ"}${data.voice ? ` · ${data.voice}` : ""}`;
+    if (broadcastStatus.textContent !== status) broadcastStatus.textContent = status;
+    broadcastToggle.disabled = false;
+    showAuto(data);
+  }
+  // LoL を開くと自動でオン（サーバーの lolwatch）。1行で今の状態を出す
+  function showAuto(data) {
+    const a = data.auto, el = $("#broadcastAuto"), hold = $("#broadcastHold");
+    if (!a || !a.enabled) { el.hidden = true; hold.hidden = true; return; }
+    // 主ボタンが「配信する／しない」の設定を兼ねる（オフ＝LoL を開いても OBS を起動しない。11/27）。別ボタンは使わない
+    hold.dataset.held = a.held ? "1" : "0";
+    hold.hidden = true;
+    const text = a.held ? (data.enabled && a.offInSec != null ? `LoL が閉じました: ${a.offInSec} 秒後にオフ。次から LoL を開いても配信しません`
+        : data.enabled ? "配信中（次に LoL を開いたときは自動で配信しません）"
+        : "配信しない設定: LoL を開いても OBS は起動しません（PC を再起動しても続きます。配信したいときはボタンでオン）")
+      : a.suppressedByUser ? "今はオフ（LoL を閉じて開き直すと自動でオンに戻ります）"
+      : a.lolOpen ? (data.enabled ? "配信する設定: LoL 検出中・配信中" : "配信する設定: LoL を検出、オンにしています…")
+      : (data.enabled && a.offInSec != null) ? `配信する設定: LoL が閉じました。${a.offInSec} 秒後に自動でオフ`
+      : "配信する設定: LoL を開くと自動で配信（OBS も起動）";
+    if (el.textContent !== text) el.textContent = text;
+    el.hidden = false;
+  }
+  async function broadcastPoll() {
+    const revision = broadcastRevision;
+    try {
+      if (broadcastChanging) return;
+      const response = await fetch("/api/broadcast", { signal: AbortSignal.timeout(5000) });
+      if (response.status === 404 && broadcastEnabled === null && revision === broadcastRevision) {
+        $("#broadcast").hidden = true;
+        return;
+      }
+      const data = await response.json();
+      if (revision !== broadcastRevision) return;
+      if (!response.ok || typeof data.enabled !== "boolean") throw new Error();
+      showBroadcast(data);
+    } catch {
+      if (revision !== broadcastRevision) return;
+      broadcastToggle.disabled = true;
+      broadcastToggle.removeAttribute("aria-pressed");
+      $("#broadcastState").textContent = "–";
+      const status = "中継の状態を取得できません。再接続しています…";
+      if (broadcastStatus.textContent !== status) broadcastStatus.textContent = status;
+    } finally {
+      if (!$("#broadcast").hidden) setTimeout(broadcastPoll, 2000);
+    }
+  }
+  broadcastToggle.onclick = async () => {
+    if (broadcastEnabled === null || broadcastChanging) return;
+    broadcastRevision++;
+    broadcastChanging = true;
+    broadcastToggle.disabled = true;
+    broadcastError.hidden = true;
+    const enabled = !broadcastEnabled;
+    broadcastStatus.textContent = enabled ? "中継をオンにしています…" : "中継をオフにしています…";
+    let failure = "切り替えの結果を確認できませんでした。";
+    try {
+      const response = await fetch("/api/broadcast", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ enabled }),
+        signal: AbortSignal.timeout(10000),
+      });
+      const data = await response.json();
+      if (typeof data.error === "string" && data.error) failure = data.error;
+      if (!response.ok || typeof data.enabled !== "boolean") {
+        throw new Error();
+      }
+      showBroadcast(data);
+    } catch {
+      broadcastError.hidden = false;
+      broadcastError.textContent = failure;
+      broadcastToggle.removeAttribute("aria-pressed");
+      $("#broadcastState").textContent = "–";
+      broadcastStatus.textContent = "中継の状態を確認しています…";
+    } finally {
+      broadcastChanging = false;
+    }
+  };
+  $("#broadcastHold").onclick = async () => {
+    const hold = $("#broadcastHold");
+    if (hold.disabled) return;
+    hold.disabled = true;
+    broadcastError.hidden = true;
+    try {
+      const response = await fetch("/api/broadcast", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ autoHold: hold.dataset.held !== "1" }),
+        signal: AbortSignal.timeout(10000),
+      });
+      const data = await response.json();
+      if (!response.ok || typeof data.enabled !== "boolean") throw new Error(data.error || "");
+      showBroadcast(data);
+    } catch (e) {
+      broadcastError.hidden = false;
+      broadcastError.textContent = (e && e.message) || "自動オンの設定を変えられませんでした。";
+    } finally { hold.disabled = false; }
+  };
+  broadcastPoll();
+  const fmt = (t) => { const s = Math.max(0, Math.floor(t)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+  async function replay(back, split) {
+    const control = document.querySelector(split ? "[data-split]" : "[data-replay]:not([data-split])");
+    if (!control || control.disabled) return;
+    const t = last?.clock?.gameTime;
+    const result = await op(split ? "split-replay" : "replay", { backSec: back, gameTime: t != null ? Math.max(0, t - back) : undefined, durationSec: back });
+    replayResponse = result?.ok ? "" : { "replay-busy": "リプレイを処理中です", "replay-not-live": "試合の生画面が出ているときに再生できます", "replay-source-unavailable": "リプレイバッファーの準備中です", "split-replay-source-unavailable": "分割表示は模擬プレビュー用です" }[result?.why] || "リプレイを開始できませんでした";
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.op) op(b.dataset.op === "lock" && last?._locked ? "unlock" : b.dataset.op);
+    if (b.dataset.replay) replay(Number(b.dataset.replay), !!b.dataset.split);
+    if (b.dataset.nexus) op("nexus", { winner: b.dataset.nexus });
+    if (b.dataset.focus) op("focus", { id: b.dataset.focus });
+    if (b.dataset.source === "live") post("/api/source", { source: "live" });
+    if (b.dataset.source?.startsWith("fixture")) post("/api/source", { source: "fixture", mode: b.dataset.source.endsWith("pov") ? "pov" : "spectator", start: 1200, speed: 1 });
+    if (b.dataset.layout) post("/api/source", { layout: b.dataset.layout });
+  });
+  $("#saveNames").onclick = () => post("/api/source", { showName: $("#show").value || undefined,
+    teamNames: { ORDER: { name: $("#nB").value || "BLUE", tag: $("#tB").value }, CHAOS: { name: $("#nR").value || "RED", tag: $("#tR").value } } });
+  const keys = { Escape: () => op("emergency-live"), l: () => op("live"), f: () => op("fight"), r: () => replay(8, false), s: () => replay(8, true), e: () => op("replay-end"), w: () => op("waiting") };
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input,select")) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (keys[k]) { keys[k](); e.preventDefault(); return; }
+    if (/^[0-9]$/.test(e.key) && last) {
+      const i = e.key === "0" ? 9 : Number(e.key) - 1;
+      const id = `${i < 5 ? "ORDER" : "CHAOS"}-${i % 5}`; op("focus", { id });
+    }
+  });
+  function renderPlayers(s) {
+    const esc = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const ps = (s.rows || []).map((r) => r.blue).concat((s.rows || []).map((r) => r.red));
+    const html = ps.map((p, i) => p ? `<button data-focus="${esc(p.id)}" class="${p.focused ? "on" : ""} ${p.side === "ORDER" ? "blue" : "red"}"><img src="${esc(p.champ.img)}" alt="">${(i + 1) % 10}. ${esc(p.player || p.champ.en || p.champ.name)}</button>` : `<button disabled>${(i + 1) % 10}. –</button>`).join("");
+    if ($("#players").innerHTML !== html) $("#players").innerHTML = html;
+  }
+  const es = new EventSource("/sse");
+  es.onmessage = (ev) => {
+    const s = JSON.parse(ev.data); last = Object.assign(s, { _locked: last?._locked });
+    $("#scene").textContent = SCENE_JA[s.scene.name] || s.scene.name;
+    $("#clock").textContent = s.clock ? fmt(s.clock.gameTime) : "–";
+    $("#clock").classList.toggle("bad", !!s.stale);
+    renderPlayers(s);
+  };
+  let replayResponse = "";
+  async function poll() {
+    const [st, hl] = await Promise.all(["/api/status", "/api/highlight"].map((p) => fetch(p).then((r) => r.json()).catch(() => null)));
+    if (st) {
+      if (last) last._locked = st.locked;
+      $("#lock").hidden = !st.locked; $("#btnLock").textContent = st.locked ? "固定を解除" : "場面を固定";
+      $("#src").textContent = st.fixture ? `模擬 ${fmt(st.fixture.t)}` : st.poller?.connected ? (st.poller.spectator ? "実機・観戦" : "実機・本人視点") : "実機・未接続";
+      $("#src").classList.toggle("bad", !st.fixture && !st.poller?.connected);
+      // リプレイ・味方の映像が無いあいだは押せない（生の映像に「リプレイ」「分割」と出さない）
+      const src = st.sources || {};
+      for (const b of document.querySelectorAll("[data-replay]")) {
+        const noSplit = b.dataset.split && (!st.fixture || hl?.active);
+        b.disabled = !!noSplit || !src.replay || !!src.replayPlaying;
+        b.title = noSplit ? "分割表示は模擬プレビュー用です" : src.replayPlaying ? "リプレイを処理中です" : src.replay ? "" : hl?.replay?.why || "試合の生画面が出ているときに再生できます";
+      }
+      const sl = document.querySelector('[data-op="split-live"]'); sl.disabled = !src.ally; sl.title = src.ally ? "" : "味方の映像の入力がありません";
+      $("#srcnote").textContent = src.replayPlaying ? "リプレイを処理中です" : replayResponse || hl?.replay?.lastError || (!src.replay ? hl?.replay?.why || "試合の生画面が出ているときに再生できます" : "");
+      $("#status").textContent = JSON.stringify({ scene: st.scene?.name, programTime: st.programTime, conflicts: st.conflicts, poller: st.poller, sceneLog: (st.sceneLog || []).slice(-6).map((l) => `${l.from}→${l.to} (${l.why})`) }, null, 1);
+    }
+    setTimeout(poll, 1000);
+  }
+  poll();
+  const ROUTE_JA = { ok: "音声経路を確認済み", test: "試験モード", blocked: "音声停止中", unknown: "音声経路を確認中" };
+  function showCast(c) {
+    if (!c) return;
+    const r = c.route || {};
+    $("#castRoute").textContent = c.enabled === false ? "実況・解説はオフです。" : `${ROUTE_JA[r.state] || "音声経路を確認中"}${r.why ? `　${r.why}` : ""}`;
+    const roles = c.tts?.roles || {};
+    const rj = (k) => roles[k] ? `${k === "pbp" ? "実況" : "解説"}: ${roles[k].state === "named" ? "許諾済み合成音声" : "汎用音声"}${roles[k].why ? `（${roles[k].why}）` : ""}` : "";
+    $("#castRoles").textContent = c.enabled === false ? "" : [rj("pbp"), rj("color"), c.tts?.backend ? `エンジン: ${c.tts.backend}` : "声のエンジン未接続"].filter(Boolean).join("　");
+  }
+  const AP_JA = { off: "停止中", idle: "待機（試合の外）", champselect: "チャンピオン選択", loading: "ロード中", ingame: "試合中", after: "試合の終わり" };
+  async function apPoll() {
+    const a = await fetch("/api/autopilot").then((r) => r.json()).catch(() => null);
+    if (a) {
+      const l = a.last?.[a.last.length - 1];
+      const pend = (a.pending || []).map((p) => p.reason).slice(0, 2).join(" ／ ");
+      const t = (w) => (w ? new Date(w).toLocaleTimeString("ja-JP", { hour12: false }) : "");
+      $("#ap").textContent = a.enabled === false ? "自動運転: 停止中" :
+        `自動運転: ${AP_JA[a.stage] || a.stage}${a.lcu?.connected ? "" : "（LoL クライアント未検出）"}　直近: ${l ? `${t(l.wall)} ${l.detail}` : "まだ動作なし"}${pend ? `　保留: ${pend}` : ""}`;
+    }
+    setTimeout(apPoll, 2000);
+  }
+  apPoll();
+  async function castPoll() { showCast(await fetch("/api/cast?log=1").then((r) => r.json()).catch(() => null)); setTimeout(castPoll, 2000); }
+  castPoll();
+  $("#castStop").onclick = async () => showCast(await post("/api/cast", { stop: true }));
+  $("#castRecheck").onclick = async () => showCast(await post("/api/cast", { recheck: true }));
+  $("#castTest").onclick = async () => {
+    const btn = $("#castTest"), out = $("#castTestResult");
+    btn.disabled = true; out.textContent = "テスト音声を出しています…";
+    try {
+      const r = await fetch("/api/cast/test-voice", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+      const j = await r.json().catch(() => null);
+      const rt = j && j.route ? `（経路: ${ROUTE_JA[j.route] || j.route}）` : "";
+      out.textContent = !j ? `テスト音声: 応答を読めませんでした（HTTP ${r.status}）`
+        : j.ok ? `テスト音声を送りました（約 ${Math.round((j.sec || 0) * 10) / 10} 秒・${j.backend || "?"}）${rt}　友達に聞こえたか確認してください`
+        : `テスト音声は出ていません: ${j.why || "理由不明"}${rt}`;
+    } catch (e) { out.textContent = "テスト音声: 送れませんでした（" + String(e && e.message || e) + "）"; }
+    finally { btn.disabled = false; }
+  };
+  $("#castProfile").onclick = async () => { const r = await post("/api/cast", { useLolProfile: true }); if (r && r.ok === false) alert(r.why); else showCast(r); };
+  $("#leave").onclick = async () => {
+    $("#leaveNote").textContent = "待機画面へ切り替えて、Program を確かめています…";
+    const r = await post("/api/op", { cmd: "leave-spectate" });
+    const p = r?.program || {};
+    $("#leaveNote").textContent = r?.ok ? `✅ 抜けてよい: Program（${p.scene}）は待機画面で覆われています。今、観戦を閉じてください。` : `⛔ まだ抜けないでください: ${p.why || "確認できません"}`;
+    $("#leaveNote").style.color = r?.ok ? "#7fdc8f" : "#ff8a8a";
+  };
+})();
+</script>
+</body>
+</html>

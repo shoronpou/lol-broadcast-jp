@@ -1,0 +1,67 @@
+{
+  "name": "lol-broadcast-jp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-only Japanese League of Legends broadcast kit for OBS: overlay, control panel, AI play-by-play with local TTS, auto highlights",
+  "scripts": {
+    "setup": "npm run ddragon && npm run cert",
+    "cert": "tsx scripts/fetch-riot-cert.ts",
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run --exclude dist/** --exclude .trash/**",
+    "dev": "tsx src/server/main.ts",
+    "start": "node dist/src/server/main.js",
+    "ddragon": "tsx scripts/fetch-ddragon.ts",
+    "render": "tsx scripts/render-scenes.ts",
+    "backdrop": "tsx scripts/make-backdrop.ts",
+    "render:draft": "tsx scripts/render-draft.ts",
+    "render:control": "tsx scripts/render-control.ts",
+    "verify:fixture": "tsx scripts/verify-fixture.ts",
+    "verify:obs": "tsx scripts/verify-obs.ts",
+    "verify:receiver": "tsx scripts/verify-receiver.ts",
+    "obs:setup": "tsx scripts/obs-setup-cli.ts",
+    "obs:restore": "tsx scripts/obs-restore.ts",
+    "testpattern": "tsx scripts/make-testpattern.ts",
+    "obs:add-caster": "tsx scripts/obs-add-caster.ts",
+    "obs:mix": "tsx scripts/obs-mix.ts",
+    "obs:add-bgm": "tsx scripts/obs-add-bgm.ts",
+    "verify:highlight": "tsx scripts/verify-highlight.ts",
+    "verify:caster": "tsx scripts/verify-caster.ts",
+    "verify:audio": "tsx scripts/verify-audio.ts",
+    "probe:live": "tsx scripts/probe-live.ts",
+    "verify:cast-seq": "tsx scripts/verify-cast-seq.ts",
+    "verify:autopilot": "tsx scripts/verify-autopilot.ts",
+    "verify:open-lol": "tsx scripts/verify-open-lol.ts",
+    "verify:cooldown": "tsx scripts/verify-cooldown.ts",
+    "verify:standby": "tsx scripts/verify-standby.ts",
+    "eval:duo": "tsx lol-caster-agent/eval/evaluator.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "obs-websocket-js": "^5.0.8",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "@types/pngjs": "^6.0.5",
+    "playwright": "^1.65.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  },
+  "license": "MIT",
+  "author": "shoronpou",
+  "keywords": [
+    "league-of-legends",
+    "obs",
+    "overlay",
+    "broadcast",
+    "japanese",
+    "tts"
+  ]
+}

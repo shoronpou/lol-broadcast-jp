@@ -1,0 +1,26 @@
+// 描画する場面の一覧（22場面。story は場面の種類のメモ）
+export interface Shot { name: string; story: string; mode: "spectator" | "pov"; t: number; ops?: { cmd: string; arg?: any; after?: number }[]; wait?: number; apiLead?: number; pre?: number[] }
+export const SHOTS: Shot[] = [
+  { name: "01_waiting", story: "studio", mode: "spectator", t: 0, ops: [{ cmd: "waiting" }] },
+  { name: "02_intro", story: "transition_card/draft", mode: "spectator", t: 5, ops: [{ cmd: "intro", arg: { title: "GAME 1", sub: "まもなく試合開始" } }] },
+  { name: "03_picks", story: "draft", mode: "spectator", t: 5, ops: [{ cmd: "picks" }] },
+  { name: "04_live_early", story: "live_early_runes (4455)", mode: "spectator", t: 27, ops: [{ cmd: "focus", arg: { id: "ORDER-2" } }, { cmd: "live" }] },
+  { name: "05_live_mid", story: "live_normal", mode: "spectator", t: 1250, ops: [{ cmd: "focus", arg: { id: "ORDER-2" } }, { cmd: "live" }] },
+  { name: "06_fight", story: "live_fight", mode: "spectator", t: 1505, ops: [{ cmd: "focus", arg: { id: "ORDER-2" } }, { cmd: "fight" }] },
+  { name: "07_objective_dragon", story: "live_objective_banner", mode: "spectator", t: 1423, ops: [{ cmd: "live" }] },
+  { name: "08_baron_powerplay", story: "live_objective_banner(6288)", mode: "spectator", t: 1600, pre: [1544], ops: [{ cmd: "live" }] },
+  { name: "09_postfight", story: "live_postfight (リプレイ明けの約7秒のグラフ)", mode: "spectator", t: 1530, ops: [{ cmd: "replay", arg: { gameTime: 1500, durationSec: 15 }, after: 1700 }, { cmd: "replay-end" }], wait: 1800 },
+  { name: "10_replay_full", story: "replay", mode: "spectator", t: 1540, ops: [{ cmd: "replay", arg: { gameTime: 1500, durationSec: 15 } }] },
+  { name: "11_split_live_replay", story: "split LIVE+replay (14070)", mode: "spectator", t: 1540, ops: [{ cmd: "split-replay", arg: { gameTime: 1503, durationSec: 15 } }] },
+  { name: "12_split_live_live", story: "split live+live (9054)", mode: "spectator", t: 1540, ops: [{ cmd: "split-live", arg: { left: "本人", right: "味方 ミッド" } }] },
+  { name: "13_live_return", story: "live after replay", mode: "spectator", t: 1560, ops: [{ cmd: "replay", arg: { gameTime: 1500 } }, { cmd: "replay-end" }] },
+  { name: "14_ace_late", story: "live_fight (late)", mode: "spectator", t: 1829, ops: [{ cmd: "fight" }] },
+  { name: "15_ending_hold", story: "GameEnd hold (6768)", mode: "spectator", t: 1867, ops: [] , wait: 600 },
+  { name: "16_result", story: "nexus → result (6775)", mode: "spectator", t: 1870, ops: [{ cmd: "nexus", arg: { winner: "ORDER" } }] },
+  { name: "17_stats", story: "postgame stats (7145)", mode: "spectator", t: 1870, pre: [60, 300, 600, 900, 1200, 1500, 1750, 1870], ops: [{ cmd: "nexus", arg: { winner: "ORDER" } }, { cmd: "stats" }] },
+  { name: "18_desk", story: "desk (7170)", mode: "spectator", t: 1870, ops: [{ cmd: "desk" }] },
+  { name: "19_pov_live", story: "本人視点 live", mode: "pov", t: 1250, ops: [{ cmd: "live" }] },
+  { name: "20_pov_fight", story: "本人視点 fight", mode: "pov", t: 1505, ops: [{ cmd: "fight" }] },
+  { name: "21_dead_respawn", story: "死亡中の暗転と復活秒", mode: "spectator", t: 1830, ops: [{ cmd: "live" }] },
+  { name: "22_future_stats_negative", story: "負例: APIが映像より5秒先行", mode: "spectator", t: 1497, apiLead: 5, ops: [{ cmd: "live" }] },
+];

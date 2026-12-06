@@ -1,0 +1,12 @@
+{
+  "irodori": {
+    "pbp": {
+      "speakerId": "example-speaker",
+      "rightsId": "example-grant-1",
+      "refWav": "my-own-reference.wav",
+      "caption": "Describe the voice in Japanese here.",
+      "rate": 7.4,
+      "num_steps": 8
+    }
+  }
+}

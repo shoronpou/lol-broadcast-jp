@@ -1,0 +1,43 @@
+# dependencies and build output
+node_modules/
+dist/
+dist-verify/
+
+# fetched at runtime (npm run setup): Data Dragon assets and Riot's public root certificate
+cache/
+certs/
+
+# run records, recordings, captures
+evidence/
+backup/
+logs/
+*.log
+*.mkv
+*.mp4
+*.webm
+
+# local configuration and secrets
+.env
+.env.*
+*.local.json
+config/*.local.json
+
+# generated audio and voice material (bring your own; never commit voices)
+cache/voices/
+voices/
+models/
+tools/voicelab/loop/anc*/
+tools/voicelab/loop/*.log
+*.tmp.wav
+
+# build products of the audio probe
+tools/audiotest/bin/
+tools/audiotest/obj/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# removed items go to .trash instead of being deleted
+.trash/

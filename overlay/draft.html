@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>LoL Draft Overlay</title>
+<link rel="stylesheet" href="/overlay/draft.css">
+</head>
+<body>
+<div id="stage" data-phase="IDLE" data-rev="-1" data-gen="-1">
+  <div id="bg"><div class="art blue"><img alt=""></div><div class="art red"><img alt=""></div><div class="grid"></div></div>
+
+  <!-- 上の帯 -->
+  <div id="top">
+    <div class="brand"><i class="mark"></i><b>ドラフト中継</b><span class="sub">LoL 日本語中継</span></div>
+    <div class="series">
+      <span class="tn blue" data-k="name-blue"></span>
+      <span class="score"><b data-k="score-blue">0</b><i>–</i><b data-k="score-red">0</b></span>
+      <span class="tn red" data-k="name-red"></span>
+    </div>
+    <div class="meta"><b data-k="game"></b><span data-k="mode"></span><span data-k="patch"></span></div>
+  </div>
+
+  <!-- 背景の見出しと手番の進み -->
+  <div id="head"><div class="phase" data-k="phase"></div><div class="steps" id="steps"></div></div>
+  <div id="timeline"></div>
+  <div id="callout"><div class="cl1" id="cl1"></div><div class="cl2" id="cl2"></div></div>
+  <div id="matchups"></div>
+  <div id="loadbar"><div class="loading-text">ゲームをロード中…</div><div class="bar"><i></i></div></div>
+
+  <!-- チーム見出し・バン・ピック -->
+  <div class="teamhead blue"><b data-k="th-name-blue"></b><span data-k="th-sum-blue"></span></div>
+  <div class="teamhead red"><b data-k="th-name-red"></b><span data-k="th-sum-red"></span></div>
+  <div class="bans blue" id="bans-blue"></div>
+  <div class="bans red" id="bans-red"></div>
+  <div class="picks blue" id="picks-blue"></div>
+  <div class="picks red" id="picks-red"></div>
+  <!-- 進行の線（バン帯とピック帯の間。x0..1920・y772..782） -->
+  <div id="progress"><i class="b"></i><i class="r"></i></div>
+
+  <!-- 中央: 手番・残り時間・対戦 -->
+  <div id="center">
+    <div class="phasechip" data-k="phasechip"></div>
+    <div class="wins blue" id="wins-blue"><i></i><i></i><i></i></div><div class="wins red" id="wins-red"><i></i><i></i><i></i></div>
+    <div class="sidelab blue">BLUE SIDE</div><div class="sidelab red">RED SIDE</div><div class="arrow" id="turnarrow"></div>
+    <div class="turn" id="turn"><span class="arrow">▶</span><span class="tt" id="turntext"></span></div>
+    <div class="timer" id="timer"><b id="timernum"></b><span>秒</span></div>
+    <div class="pips"><div class="prow blue"><span class="pl" data-k="pl-blue"></span><span class="pp" id="pips-blue"></span><span class="pc" data-k="pc-blue"></span></div><div class="prow red"><span class="pl" data-k="pl-red"></span><span class="pp" id="pips-red"></span><span class="pc" data-k="pc-red"></span></div></div>
+    <div class="remain" data-k="remain"></div>
+    <div class="vs"><span class="blue" data-k="vs-blue"></span><i>VS</i><span class="red" data-k="vs-red"></span></div>
+    <div class="cpatch" data-k="cpatch"></div>
+  </div>
+
+  <div id="stale">接続待ち</div>
+</div>
+<script src="/overlay/draft.js"></script>
+</body>
+</html>

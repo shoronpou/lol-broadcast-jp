@@ -1,0 +1,470 @@
+@font-face { font-family: "BC"; src: url("/overlay/fonts/BarlowCondensed-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "BC"; src: url("/overlay/fonts/BarlowCondensed-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "BC"; src: url("/overlay/fonts/BarlowCondensed-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "BW"; src: url("/overlay/fonts/Barlow-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "BW"; src: url("/overlay/fonts/Barlow-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "BW"; src: url("/overlay/fonts/Barlow-Bold.ttf"); font-weight: 700; }
+
+:root {
+  --blue: #1a7ee0;
+  --blue-d: #0d4f96;
+  --red: #e2283b;
+  --red-d: #8f1624;
+  --cs: #cfa55a;
+  --panel: rgba(13, 15, 19, 0.975);
+  --panel2: rgba(9, 10, 13, 0.985);
+  --line: rgba(255, 255, 255, 0.11);
+  --txt: #ececea;
+  --dim: #8f949b;
+  --hp: #45b85a;
+  --mp: #1c86df;
+  --en: #e8c440;
+  --xp: #9a5bd6;
+  --num: "BC", "Yu Gothic UI", "Meiryo", sans-serif;
+  --nm: "BW", "Yu Gothic UI", "Meiryo", sans-serif;
+  --jp: "Yu Gothic UI", "Meiryo", "BW", sans-serif;
+}
+html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+body.preview { background: #222; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; color: var(--txt); font-family: var(--nm); -webkit-font-smoothing: antialiased; }
+#stage * { box-sizing: border-box; }
+.hidden { display: none !important; }
+
+/* ---------- 上段（区画の位置: x512..1408・y10..107。座標は 1920x1080 の舞台基準） ---------- */
+#top { position: absolute; left: 512px; top: 10px; width: 896px; height: 98px; transition: opacity .25s; }
+#top .bar { position: absolute; left: 0; top: 0; width: 896px; height: 60px; background: var(--panel); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+#top .bar > * { position: absolute; }
+#top .stripe { top: 2px; width: 5px; height: 56px; }
+#top .stripe.blue { left: 2px; background: var(--blue); }
+#top .stripe.red { left: 889px; background: var(--red); }
+/* シリーズの勝ち数のマス（1試合なので空のまま。勝ち数のデータは持たない） */
+#top .wins { top: 3px; width: 9px; height: 56px; display: flex; flex-direction: column; gap: 4px; }
+#top .wins.blue { left: 9px; } #top .wins.red { left: 879px; }
+#top .wins i { display: block; height: 16px; border: 1px solid rgba(255,255,255,.26); background: rgba(0,0,0,.35); }
+#top .badge { top: 13px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; }
+#top .badge.blue { left: 31px; } #top .badge.red { left: 831px; }
+#top .badge .ic { width: 34px; height: 34px; }
+#top .badge.blue .ic { color: var(--blue); } #top .badge.red .ic { color: var(--red); }
+#top .team { top: 0; width: 200px; height: 60px; line-height: 1; }
+#top .team.blue { left: 79px; }
+#top .team.red { right: 78px; text-align: right; }
+#top .team > div { position: absolute; left: 0; right: 0; white-space: nowrap; }
+#top .tname { top: 2px; font: 700 40px/40px var(--num); letter-spacing: .5px; }
+#top .team.blue .tname { color: var(--blue); }
+#top .team.red .tname { color: var(--red); }
+#top .tsub { top: 40px; font: 600 17px/18px var(--nm); color: #f0f0f0; letter-spacing: .3px; }
+#top .stat { top: 0; height: 60px; display: flex; align-items: center; gap: 6px; font: 600 32px/1 var(--num); }
+#top .stat.towers.blue { left: 207px; } #top .stat.towers.red { right: 207px; }
+#top .stat.gold.blue { left: 272px; } #top .stat.gold.red { right: 272px; }
+#top .kills { top: 0; width: 60px; height: 60px; text-align: center; font: 700 37px/60px var(--num); }
+#top .kills.blue { left: 384px; } #top .kills.red { left: 452px; }
+#top .emblem { left: 431px; top: 0; width: 34px; height: 60px; display: flex; align-items: center; justify-content: center; }
+#top .gdiff { position: absolute; top: 47px; height: 14px; min-width: 47px; padding: 0 4px; text-align: center; font: 600 13px/14px var(--num); color: #fff; display: none; letter-spacing: .3px; }
+#top .stat.gold.blue .gdiff { left: 27px; background: var(--blue); }
+#top .stat.gold.red .gdiff { right: 27px; background: var(--red); }
+#top .gdiff.on { display: block; }
+#top .row2 { position: absolute; left: 0; top: 61px; width: 896px; height: 36px; background: linear-gradient(180deg, rgba(10,11,15,.82), rgba(10,11,15,.62)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+#top .row2 > * { position: absolute; }
+#top .clock { left: 0; right: 0; top: 0; height: 36px; text-align: center; font: 600 26px/36px var(--num); letter-spacing: .5px; }
+#top .grubs { top: 0; height: 36px; display: flex; align-items: center; gap: 6px; font: 600 25px/1 var(--num); }
+#top .grubs.blue { left: 204px; } #top .grubs.red { right: 204px; }
+#top .drakes { top: 0; height: 36px; display: flex; gap: 8px; align-items: center; }
+#top .drakes.blue { right: 503px; justify-content: flex-end; } #top .drakes.red { left: 503px; }
+/* ロールの丸い枠（左右5つ）。同じ並びの選手が死亡中のときだけチーム色で点灯（hud.js の renderSlots）。死亡のデータが無い選手は点灯しない */
+#top .slots { top: 4px; display: flex; gap: 10px; }
+#top .slots.blue { left: 9px; } #top .slots.red { right: 9px; }
+#top .slot { position: relative; width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); }
+#top .slot::before { content: ""; position: absolute; inset: 6px; background: rgba(255,255,255,.13); -webkit-mask: var(--g) center/contain no-repeat; mask: var(--g) center/contain no-repeat; }
+#top .slot:nth-child(1) { --g: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M2 2h12v3H5v9H2z"/></svg>'); }
+#top .slot:nth-child(2) { --g: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M1 2h3l4 8 4-8h3l-7 13z"/></svg>'); }
+#top .slot:nth-child(3) { --g: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M12 1h3v3L4 15H1v-3z"/></svg>'); }
+#top .slot:nth-child(4) { --g: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M14 14H2v-3h9V2h3z"/></svg>'); }
+#top .slot:nth-child(5) { --g: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M8 1l2 5 5 .5-4 3.5 1.5 5L8 12l-4.5 3 1.5-5L1 6.5 6 6z"/></svg>'); }
+#top .slots.blue .slot.on { border-color: var(--blue); background: rgba(26,126,224,.22); } #top .slots.blue .slot.on::before { background: var(--blue); }
+#top .slots.red .slot.on { border-color: var(--red); background: rgba(226,40,59,.22); } #top .slots.red .slot.on::before { background: var(--red); }
+
+/* 左上のオブジェクトタイマー: 104x48 の2枠（左=バロン側のピット・右=ドラゴン）。アイコンと残り時間だけ。データが無い枠は消灯のまま */
+#objective-timers { position: absolute; top: 11px; left: 11px; display: flex; gap: 4px; }
+#objective-timers[hidden] { display: none; }
+#objective-timers .timer { position: relative; width: 104px; height: 48px; background: var(--panel); box-shadow: inset 0 0 0 1px rgba(255,255,255,.26); }
+#objective-timers .tile { position: absolute; left: 4px; top: 4px; width: 36px; height: 40px; display: flex; align-items: center; justify-content: center; background: rgba(150,100,230,.28); color: #c5a2f4; }
+#objective-timers .timer.dragon .tile { background: rgba(70,200,190,.25); color: #66e0d2; }
+#objective-timers .timer.elder .tile { background: rgba(212,176,91,.28); color: #f1d58a; }
+#objective-timers .ic, #objective-timers svg { width: 28px; height: 28px; }
+#objective-timers .timer b { position: absolute; left: 53px; top: 0; width: 46px; height: 48px; font: 700 28px/48px var(--num); font-variant-numeric: tabular-nums; color: #f2f2ee; white-space: nowrap; }
+#objective-timers .timer b.long { font-size: 23px; }
+#objective-timers .timer.off .tile { opacity: .35; } #objective-timers .timer.off b { color: rgba(255,255,255,.28); }
+.empty { color: rgba(255,255,255,.28); }
+
+/* アイコン（独自の線画） */
+.ic { display: inline-block; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--m) center/contain no-repeat; mask: var(--m) center/contain no-repeat; color: #a8acb2; flex: none; }
+.ic-coin { width: 22px; height: 17px; --m: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 20"><ellipse cx="10" cy="11" rx="9" ry="7"/><ellipse cx="16" cy="8" rx="9" ry="7" fill-opacity=".6"/></svg>'); }
+.ic-tower { width: 19px; height: 25px; --m: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 26"><path d="M4 2h3v3h2V2h2v3h2V2h3v6l-2 2v10h3v4H3v-4h3V10L4 8z"/></svg>'); }
+.ic-grub { width: 20px; height: 20px; --m: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M10 1l8 5v8l-8 5-8-5V6z M10 5l-4 2.5v5L10 15l4-2.5v-5z" fill-rule="evenodd"/></svg>'); }
+.ic-baron { width: 30px; height: 30px; color: #b98cf0; --m: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30"><path d="M15 2c4 4 9 5 12 4-1 6-3 9-6 11l2 10-8-5-8 5 2-10C6 15 4 12 3 6c3 1 8 0 12-4z"/></svg>'); }
+.ic-emblem { width: 34px; height: 34px; color: #d9d9d4; --m: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><path d="M17 1l5 9 10 2-7 7 2 13-10-6-10 6 2-13-7-7 10-2z" fill="none" stroke="black" stroke-width="2.4"/><path d="M17 9l3 6 6 1-4 4 1 7-6-3-6 3 1-7-4-4 6-1z"/></svg>'); }
+.ic-badge { width: 34px; height: 34px; --m: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><path d="M17 2l13 4v11c0 7-6 12-13 15C10 29 4 24 4 17V6z" fill="none" stroke="black" stroke-width="3"/><path d="M17 9l6 2v6c0 4-3 7-6 9-3-2-6-5-6-9v-6z"/></svg>'); }
+.dr { width: 21px; height: 21px; display: inline-block; line-height: 0; opacity: .95; }
+.dr.Fire { color: #ef6a35; } .dr.Earth { color: #c9a058; } .dr.Water { color: #3ec6c0; } .dr.Air { color: #b9d7f2; } .dr.Hextech { color: #4fb7ff; } .dr.Chemtech { color: #8fd14f; } .dr.Elder { color: #e9d9a6; }
+
+
+/* ---------- バロン ---------- */
+.buff { position: absolute; top: 12px; width: 170px; height: 58px; background: var(--panel); display: none; grid-template-columns: 44px 1fr; align-items: center; padding: 0 10px; }
+.buff.on { display: grid; }
+.buff.ORDER { left: 338px; }
+.buff.CHAOS { left: 1412px; }
+.buff .ppw { display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.buff .pp { font: 700 22px/1 var(--num); color: #fff; }
+.buff .pp:empty { display: none; }
+.buff .t { font: 600 26px/1 var(--num); color: #e6e6e6; }
+.buff.ORDER { grid-template-columns: 1fr 44px; } .buff.ORDER .ic { order: 2; } .buff.ORDER .ppw { order: 1; align-items: flex-start; }
+.buff.CHAOS .ppw { align-items: flex-end; }
+.buff .prog { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.08); }
+.buff .prog i { display: block; height: 4px; background: #9d64e8; }
+.buff .tagline { position: absolute; left: 0; top: 62px; width: 170px; height: 28px; font: 700 21px/28px var(--num); letter-spacing: .6px; padding-left: 10px; color: #fff; }
+.buff.ORDER .tagline { background: var(--blue-d); }
+.buff.CHAOS .tagline { background: var(--red-d); text-align: right; padding-right: 10px; }
+
+/* ---------- お知らせ ---------- */
+#notices { position: absolute; left: 515px; top: 110px; width: 890px; height: 80px; }
+.note { position: absolute; top: 0; height: 30px; padding: 0 12px; display: flex; align-items: center; gap: 8px; font: 600 17px/30px var(--jp); background: var(--panel); white-space: nowrap; animation: noteIn .22s ease-out; }
+.note.ORDER { left: 150px; border-left: 4px solid var(--blue); }
+.note.CHAOS { right: 150px; border-right: 4px solid var(--red); }
+.note.none { left: 50%; transform: translateX(-50%); }
+.note .s { color: var(--dim); font-weight: 500; }
+.note img { width: 22px; height: 22px; }
+@keyframes noteIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 下段（区画: 左の枠 x0..288・選手の絵 x288..464 と x1456..1632・ミニマップ x1632..1920。上端は y820、表は 52px の5行） ---------- */
+#table { position: absolute; left: 464px; top: 820px; width: 992px; height: 260px; overflow: hidden; }
+.row { position: relative; height: 52px; display: grid; grid-template-columns: 463px 66px 463px; }
+.row + .row::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgba(255,255,255,.26); z-index: 2; }
+.half { position: relative; height: 52px; background: var(--panel); display: grid; align-items: center; }
+/* 並び（中央から外へ）: 顔 → ウルトの丸 → 名前、スペル、ルーン、アイテム（中央側から詰める）、視界スコアとトリンケット（いちばん外） */
+.half.L { grid-template-columns: 30px 156px 26px 5px 24px 7px 44px 8px 1fr 76px; }
+.half.R { grid-template-columns: 76px 1fr 8px 44px 7px 24px 5px 26px 156px 30px; }
+.center { background: var(--panel2); position: relative; display: flex; align-items: center; justify-content: center; font: 600 22px/1 var(--num); }
+.center .br { position: absolute; top: 4px; bottom: 4px; width: 7px; }
+.center .br.ORDER { left: 4px; background: var(--blue); clip-path: polygon(100% 0, 100% 100%, 0 56%, 0 44%); }
+.center .br.CHAOS { right: 4px; background: var(--red); clip-path: polygon(0 0, 0 100%, 100% 56%, 100% 44%); }
+.vis { position: relative; height: 52px; }
+.vis b { position: absolute; top: 2px; font: 600 21px/22px var(--num); }
+.half.L .vis b { left: 6px; } .half.R .vis b { right: 6px; }
+.vis img { position: absolute; top: 24px; width: 22px; height: 22px; border-radius: 50%; }
+.half.L .vis img { left: 5px; } .half.R .vis img { right: 5px; }
+.items { display: flex; align-items: center; width: 156px; }
+.half.R .items { flex-direction: row-reverse; }
+.it { position: relative; flex: none; width: 26px; height: 26px; background: rgba(255,255,255,.04); }
+.it.e { order: -1; }
+.it img { width: 26px; height: 26px; display: block; }
+.it .n { position: absolute; right: 1px; bottom: -2px; font: 700 14px/1 var(--num); text-shadow: 0 0 2px #000, 0 0 2px #000; direction: ltr; }
+.tk { display: grid; grid-template-rows: 16px 16px; gap: 6px; justify-items: center; align-content: center; }
+.tk img { width: 16px; height: 16px; }
+.tk .ks { border-radius: 50%; }
+.tk .ks2 { width: 13px; height: 13px; margin-top: 1px; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); }
+.sep { height: 52px; }
+.sp { display: grid; grid-template-rows: 24px 24px; gap: 1px; }
+.sp .s { position: relative; width: 24px; height: 24px; }
+.sp img { width: 24px; height: 24px; display: block; }
+.sp .s.cd img, .ult.cd img { filter: grayscale(1) brightness(.45); }
+.sp .s .r, .ult .r { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 13px/1 var(--num); text-shadow: 0 0 3px #000; }
+.sp .s.unk::after, .ult.unk::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(0,0,0,.35) 0 3px, transparent 3px 6px); }
+.por { position: relative; width: 44px; height: 44px; }
+.por img { width: 44px; height: 44px; display: block; }
+.por .lv { position: absolute; bottom: -2px; font: 700 20px/1 var(--num); text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 1px #000; z-index: 1; }
+.half.L .por .lv { right: -10px; } .half.R .por .lv { left: -10px; }
+.por.focus { outline: 2px solid #34c3c9; outline-offset: -2px; }
+.por .dead { position: absolute; inset: 0; background: rgba(0,0,0,.86); display: none; align-items: center; justify-content: center; font: 700 28px/1 var(--num); color: #fff; }
+.por.isdead img { filter: grayscale(1) brightness(.35); }
+.por.isdead .dead { display: flex; }
+.who { position: relative; height: 52px; }
+.who .nm { position: absolute; top: 4px; height: 26px; display: flex; align-items: center; gap: 6px; font: 600 19px/1 var(--nm); white-space: nowrap; }
+.half.L .who .nm { left: 0; } .half.R .who .nm { right: 0; justify-content: flex-end; }
+.who .nm .pn { max-width: 86px; overflow: hidden; text-overflow: clip; }
+.ult { position: relative; width: 26px; height: 26px; border-radius: 50%; overflow: hidden; flex: none; background: #05060a; border: 2px solid rgba(255,255,255,.35); }
+.ult img { width: 22px; height: 22px; display: block; }
+.ult.cd { border-color: rgba(255,255,255,.18); }
+.ultx { display: block; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,.18); background: #05060a; }
+/* HP・リソースは名前の下（ウルトの丸の下から）。いちばん上の細い枠は経験値の位置（データが無いので空のまま） */
+.bars { position: absolute; top: 31px; width: 68px; display: grid; gap: 3px; align-content: start; }
+.half.L .bars { left: 4px; } .half.R .bars { right: 4px; }
+.bar-x { height: 4px; background: rgba(255,255,255,.07); }
+.bar-x i, .bar-h i, .bar-r i { display: block; height: 100%; transition: width .35s linear; }
+.bar-x i { background: var(--xp); }
+.bar-h { height: 5px; background: rgba(255,255,255,.08); }
+.bar-h i { background: var(--hp); }
+.bar-r { height: 4px; background: rgba(255,255,255,.08); }
+.bar-r i { background: var(--mp); }
+.bar-r.Energy i { background: var(--en); }
+.half.R .bar-x i, .half.R .bar-h i, .half.R .bar-r i { margin-left: auto; }
+.bars .na { height: 5px; }
+.nums { position: relative; height: 52px; line-height: 1; }
+.nums .cs, .nums .kda { position: absolute; right: 6px; white-space: nowrap; }
+.half.R .nums .cs, .half.R .nums .kda { right: auto; left: 6px; }
+.nums .cs { top: 7px; font: 600 21px/22px var(--num); color: var(--cs); }
+.nums .cs .lo { opacity: .45; }
+/* 10刻みの CS の印（「30+」）。数字の隣に小さく出す */
+.prec { font-size: .62em; vertical-align: .38em; margin-left: 1px; opacity: .8; }
+.nums .kda { top: 31px; font: 600 22px/24px var(--num); letter-spacing: .3px; }
+.nums .gv, .nums .cg { display: none; }
+.layout-pov .nums { display: flex; }
+.layout-pov .nums .cs, .layout-pov .nums .kda { position: static; }
+.layout-pov .nums .gv { display: flex; align-items: center; gap: 4px; font: 600 18px/26px var(--num); color: #f1e3bd; min-width: 58px; justify-content: flex-end; }
+.layout-pov .nums .gv:not(:empty)::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #e8c47c; box-shadow: inset -2px -2px 0 rgba(0,0,0,.25); }
+.layout-pov .half.R .nums .gv { justify-content: flex-start; flex-direction: row-reverse; }
+.layout-pov .nums .cg { display: block; white-space: nowrap; font: 600 18px/26px var(--num); color: #ffe7a3; padding: 0 6px; background: rgba(232,196,124,.16); }
+.layout-pov .nums .cg em { font: 500 11px/1 var(--jp); color: var(--dim); font-style: normal; margin-right: 4px; }
+
+/* 選手の絵の枠（中身はチャンピオンの絵）。左 x288..464・右 x1456..1632 */
+.cam { position: absolute; top: 820px; width: 176px; height: 260px; background: #0b0c10; overflow: hidden; }
+.cam.blue { left: 288px; } .cam.red { left: 1456px; }
+.cam .art { position: absolute; inset: 0; background-size: cover; background-position: center 18%; filter: saturate(.9) brightness(.9); }
+.cam .caption { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; background: linear-gradient(0deg, rgba(0,0,0,.95), rgba(0,0,0,.7) 67%, transparent); }
+.cam .lbl { font: 700 22px/30px var(--num); letter-spacing: 1px; text-transform: uppercase; }
+.cam .basis { padding: 10px 0 0; font: 600 13px/1.2 var(--jp); color: #eee1c5; }
+.cam .basis:empty { display: none; }
+
+/* 左の枠 x0..288・y820..1080: 上にパッチの帯（36px）、注目選手の詳細、いちばん下に番組告知の枠 */
+#focus { position: absolute; left: 0; top: 820px; width: 288px; height: 260px; background: #05060a; }
+#focus .fpatch { position: absolute; left: 0; top: 0; width: 288px; height: 36px; }
+#focus .fpatch .mark { position: absolute; left: 12px; top: 7px; width: 44px; height: 22px; color: #cfd2d8; }
+#focus .fpatch .pv { position: absolute; left: 56px; right: 0; top: 0; text-align: center; font: 700 17px/36px var(--num); letter-spacing: .8px; color: #f0f0ee; }
+#focus .fpanel { position: absolute; left: 12px; top: 36px; width: 266px; height: 111px; background: linear-gradient(180deg, #0f1612, #0b100d); z-index: 3; }
+#focus .fpanel:empty { opacity: .55; }
+#focus .body { position: absolute; inset: 0; }
+/* 配置: 顔 50px、バー 93px×16px を縦に2本、ステータス 2列3行（絵 14px・行間 18px）、スキル絵 30px・ピッチ 36px */
+#focus .pp { position: absolute; left: 1px; top: 11px; width: 50px; height: 49px; box-sizing: border-box; background: #1b2531; border: 1px solid #515764; }
+#focus .pp img { display: block; width: 100%; height: 100%; }
+#focus .pp .lv { position: absolute; left: 33px; top: 39px; width: 24px; text-align: center; color: #fff; padding: 0; font: 700 15px/15px var(--num); text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000; }
+#focus .vitals { position: absolute; left: 59px; top: 13px; width: 93px; display: grid; gap: 4px; }
+#focus .fbar { position: relative; height: 16px; background: #27313a; }
+#focus .fbar i { position: absolute; left: 0; top: 0; bottom: 0; }
+#focus .fbar.h i { background: #2f9f50; } #focus .fbar.r i { background: #2f78b8; } #focus .fbar.r.Energy i { background: #b0882d; }
+#focus .fbar span { position: relative; display: block; text-align: center; color: #fff; font: 700 12px/16px var(--num); white-space: nowrap; text-shadow: 0 1px 2px #060a10; }
+#focus .grid { position: absolute; left: 158px; top: 9px; width: 104px; display: grid; grid-template-columns: 48px 1fr; grid-auto-rows: 14px; row-gap: 4.5px; font: 600 13px/14px var(--num); color: #e6e2d4; }
+#focus .grid span { display: flex; gap: 5px; align-items: center; }
+#focus .grid b { font-weight: 600; font-variant-numeric: tabular-nums; text-shadow: 0 0 2px #000, 0 1px 2px #000; }
+/* ステータスの絵（overlay/img/stat-*.svg。このプロジェクトで描いた単純な図形）を 14px で表示 */
+#focus .si { flex: none; display: block; width: 14px; height: 14px; }
+#focus .grid.empty .si { opacity: .45; } #focus .grid.empty b { opacity: .5; }
+#focus .fskills { position: absolute; left: 0; top: 71px; right: 0; height: 35px; box-sizing: border-box; padding: 3px 0 0 2px; display: flex; gap: 6px; background: rgba(0,0,0,.28); }
+#focus .fs { position: relative; flex: none; width: 30px; height: 30px; box-sizing: border-box; background: #20252e; border: 1px solid #343b47; }
+#focus .fs img { display: block; width: 100%; height: 100%; }
+#focus .fs.unlearned img, #focus .fs.cd img, #focus .body.dead .fs img { filter: grayscale(1) brightness(.5); }
+/* 習得ランク: 絵の下の縁に重ねる。パッシブには出さない */
+#focus .fs b { position: absolute; left: -4px; right: -4px; top: 23px; text-align: center; color: #fff; font: 700 14px/14px var(--num); text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 3px #000; }
+/* クールダウンの残り秒数: 絵の中央に白で大きく。観戦画面の読み取りで残り秒数が取れたときだけ描く（Live Client には無い） */
+#focus .fs .cdn { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 16px/1 var(--num); font-style: normal; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 3px #000; }
+#focus .fs.summoner { border-color: #8a7b54; }
+#focus .fs.summoner:nth-last-child(2) { margin-left: 9px; }
+#focus .fs.summoner:nth-last-child(1) { margin-left: -2px; }
+#focus .fpromo { position: absolute; left: 12px; top: 147px; width: 265px; height: 104px; background: linear-gradient(120deg, #0f2447 0%, #173a73 55%, #0f2447 100%); overflow: hidden; padding: 12px 14px; }
+#focus .fpromo .h { font: 700 21px/26px var(--jp); color: #fff; letter-spacing: .5px; }
+#focus .fpromo .b { margin-top: 6px; font: 600 13px/18px var(--jp); color: #cfdcf3; }
+#mapframe { position: absolute; left: 1632px; top: 794px; width: 288px; height: 286px; box-shadow: inset 0 0 0 4px #0b0c10; pointer-events: none; }
+#mapframe::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--blue) 0 50%, var(--red) 50% 100%); }
+
+/* 序盤のチーム別ルーン一覧（左の枠の上。0.4秒で左からスライド。出す時間は hud.js の renderRunes） */
+#runes { position: absolute; left: 0; top: 146px; width: 285px; height: 599px; background: rgba(9,10,13,.97); transform: translateX(-104%); transition: transform .4s cubic-bezier(.3,.7,.2,1); overflow: hidden; z-index: 5; }
+#runes.on { transform: none; }
+#runes .rh { position: absolute; left: 10px; top: 8px; font: 700 31px/38px var(--num); letter-spacing: .5px; }
+#runes .rt { position: absolute; left: 14px; top: 66px; width: 258px; height: 74px; display: flex; align-items: center; gap: 12px; border-left: 4px solid var(--c, #888); padding-left: 12px; font: 700 24px/1 var(--num); }
+#runes .rr { position: absolute; left: 12px; width: 262px; height: 66px; }
+#runes .rr::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--c, #888); }
+#runes .rr .pt { position: absolute; left: 6px; top: 0; width: 66px; height: 66px; }
+#runes .rr .ks { position: absolute; left: 94px; top: 7px; width: 52px; height: 52px; border-radius: 50%; }
+#runes .rr .ks.none { border: 2px solid rgba(255,255,255,.14); }
+#runes .rr .mn { position: absolute; width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.03); }
+#runes .rf { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; text-align: center; font: 700 30px/48px var(--num); letter-spacing: 1px; color: #d9c3a0; background: rgba(255,255,255,.04); }
+
+/* ---------- リプレイ・2画面 ---------- */
+/* リプレイ: 左上の黒い札に大きく REPLAY（参照 t=15011）。上のスコアは出さない */
+#replay { position: absolute; left: 0; top: 0; height: 84px; background: #0b0b0d; display: none; align-items: center; gap: 0; padding-right: 26px; }
+#replay .mk { width: 92px; height: 84px; background: #d9c3a0; color: #16130f; display: flex; align-items: center; justify-content: center; font: 700 34px/1 var(--num); margin-right: 22px; }
+#replay .lbl { font: 700 58px/1 var(--num); letter-spacing: 1px; color: #fff; }
+#replay .clk { font: 600 26px/1 var(--num); color: #d9b45c; margin-left: 18px; align-self: flex-end; margin-bottom: 14px; }
+.scene-replay #top, .scene-replay .buff { display: none !important; }
+/* 生の交戦: 下の表が1行の顔・スペル・デス秒数のバーに縮む（x467..1452・上端 y906）。10人の列が 94px 刻み、中央に印 */
+#strip { position: absolute; left: 467px; top: 906px; width: 985px; height: 174px; display: none; }
+/* リプレイ中は出さない: 手元の値は「今」の値で、リプレイの当時の値ではないため（過去の映像に今の生死・HPを重ねない） */
+/* 交戦の1行バーの裏は不透明にする。縮めた分だけゲーム自身の下部 HUD（装備・HP・ゴールド）がむき出しになるため。表（#table）と同じ x464..1456・下端 y1080 を覆う（11/25 の録画 529〜533秒・270秒） */
+.layout-broadcast.fight #strip { display: block; background: var(--panel); box-shadow: -3px 0 0 var(--panel), 4px 0 0 var(--panel); }
+.layout-broadcast.fight #table { display: none; }
+#strip::before, #strip::after { content: ""; position: absolute; bottom: 0; height: 6px; }
+#strip::before { left: 0; width: 491px; background: linear-gradient(90deg, rgba(26,126,224,.35), var(--blue)); }
+#strip::after { left: 495px; width: 490px; background: linear-gradient(90deg, var(--red), rgba(226,40,59,.35)); }
+#strip .team { position: absolute; top: 5px; display: flex; gap: 38px; }
+#strip .team.blue { left: 33px; } #strip .team.red { left: 521px; }
+#strip .mid { position: absolute; left: 479px; top: 90px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; opacity: .8; }
+#strip .mid .ic { width: 28px; height: 28px; color: #aeb2b9; }
+#strip .card { position: relative; width: 56px; height: 147px; isolation: isolate; }
+#strip .card::before { content: ""; position: absolute; inset: -3px -3px -1px; background: rgba(4,5,8,.6); z-index: -1; }
+#strip .card.empty { visibility: hidden; }
+#strip .card .u { position: absolute; left: 8px; top: 0; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #8f949c; background: #05060a; overflow: hidden; z-index: 2; }
+#strip .card .u img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#strip .card .u.up { border-color: #d9b45c; }
+#strip .card .u.cd img { filter: grayscale(1) brightness(.45); }
+#strip .card .u.unk { border-style: dashed; }
+#strip .card .spl { position: absolute; left: 0; top: 38px; width: 56px; height: 28px; display: flex; }
+#strip .card .s { position: relative; width: 28px; height: 28px; background: #10131a; border: 1px solid #6b7078; }
+#strip .card .s img { width: 26px; height: 26px; display: block; }
+#strip .card .s.cd img { filter: grayscale(1) brightness(.45); }
+#strip .card .r { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 15px/1 var(--num); color: #fff; text-shadow: 0 0 3px #000; }
+#strip .card .por { position: absolute; left: 0; top: 67px; width: 56px; height: 57px; border: 1px solid #6b7078; background: #10131a; }
+#strip .card .por img { width: 54px; height: 55px; object-fit: cover; }
+#strip .card .por .lv { display: none; }
+#strip .card .por .dead { font-size: 30px; }
+#strip .card.b .por { box-shadow: inset 0 -3px 0 var(--blue); } #strip .card.r .por { box-shadow: inset 0 -3px 0 var(--red); }
+#strip .card .lvl { position: absolute; left: 0; top: 124px; width: 24px; height: 23px; border: 1px solid #6b7078; text-align: center; font: 700 19px/21px var(--num); }
+#strip .card .bars { position: absolute; left: 24px; top: 124px; width: 32px; height: 23px; border: 1px solid #6b7078; padding: 3px 3px 0; display: grid; gap: 2px; align-content: start; }
+#strip .card .bar-x { display: none; }
+#strip .card .bar-h { height: 5px; background: #23262d; }
+#strip .card .bar-r { height: 4px; background: #23262d; }
+#strip .card .bar-h.na { background: repeating-linear-gradient(90deg, #23262d 0 4px, #15171b 4px 8px); }
+#replay .clk:empty { display: none; }
+.scene-replay #replay, .scene-split-replay #replay { display: flex; }
+#split { display: none; }
+.scene-split-live #split, .scene-split-replay #split { display: block; }
+#split .side { position: absolute; top: 104px; height: 34px; padding: 0 14px; background: var(--panel); display: flex; gap: 10px; align-items: center; font: 700 19px/1 var(--jp); }
+#split .side.left { left: 16px; } #split .side.right { right: 16px; }
+#split .side.live .lbl::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ff3b3b; margin-right: 8px; vertical-align: 2px; }
+#split .now { font: 600 19px/1 var(--num); color: var(--dim); }
+
+/* ---------- 場面ごとの表示 ---------- */
+.scene-waiting #top, .scene-waiting #table, .scene-waiting .cam, .scene-waiting #focus, .scene-waiting #mapframe,
+.scene-intro #top, .scene-intro #table, .scene-intro .cam, .scene-intro #focus, .scene-intro #mapframe,
+.scene-picks #top, .scene-picks #table, .scene-picks .cam, .scene-picks #focus, .scene-picks #mapframe,
+.scene-desk #top, .scene-desk #table, .scene-desk .cam, .scene-desk #focus, .scene-desk #mapframe,
+.scene-stats #top, .scene-stats #table, .scene-stats .cam, .scene-stats #focus, .scene-stats #mapframe, .scene-stats .buff,
+.scene-waiting .buff, .scene-desk .buff, .scene-intro .buff { display: none !important; }
+.scene-replay #table, .scene-replay .cam, .scene-replay #focus, .scene-replay #notices,
+.scene-split-live .cam, .scene-split-live #focus, .scene-split-live #table, .scene-split-replay .cam, .scene-split-replay #focus, .scene-split-replay #table { display: none; }
+.scene-ending #table, .scene-ending .cam, .scene-ending #focus, .scene-ending #notices, .scene-ending .buff { display: none; }
+.scene-result #table, .scene-result .cam, .scene-result #focus, .scene-result #notices { display: none; }
+
+#stale { position: absolute; left: 50%; top: 110px; transform: translateX(-50%); padding: 4px 14px; background: rgba(120, 20, 20, .85); font: 600 15px/1.4 var(--jp); display: none; }
+.is-stale #stale { display: block; }
+/* 模擬データのあいだは常に印を出す（実試合の上に架空の値が出ていると分かるように） */
+#sim { position: absolute; right: 18px; top: 14px; padding: 3px 10px; border: 1px solid rgba(255,200,80,.8); color: #ffd27a; background: rgba(0,0,0,.6); font: 600 14px/1.3 var(--jp); display: none; }
+.is-sim #sim { display: block; }
+/* レビュー・採点用の描画（?review=1）では模擬データの札を消す。本番の表示は変えない */
+.review #sim { display: none !important; }
+/* 通信が途切れたら選手の値を薄くして、現在値に見せない */
+.is-dead #table, .is-dead #focus, .is-dead #top .num { opacity: .35; }
+
+/* 本人視点でも、生映像の配信 HUD は旧配置の下段に揃える。 */
+.mode-pov .cam-unknown { top: auto; bottom: 0; height: 40px; background: var(--panel); border-bottom: 2px solid var(--line); }
+.hud-objective #notices .note:is([data-kind="dragon"], [data-kind="baron"], [data-kind="herald"], [data-kind="ace"]) { height: 39px; font-size: 19px; }
+.is-dead.mode-pov .cam, .is-dead.mode-pov #strip { opacity: .35; }
+.is-stale.scene-waiting #stale, .is-stale.scene-desk #stale, .is-stale.scene-stats #stale, .is-stale.scene-intro #stale { display: none; }
+
+/* 全画面カード */
+#card { position: absolute; inset: 0; display: none; background: #07080b; }
+.scene-waiting #card, .scene-intro #card, .scene-picks #card, .scene-desk #card { display: block; }
+#card .bg { position: absolute; inset: 0; background: radial-gradient(900px 520px at 70% 40%, rgba(40, 70, 120, .25), transparent 70%), radial-gradient(700px 420px at 20% 80%, rgba(140, 30, 50, .18), transparent 70%); }
+#card .title { position: absolute; left: 140px; top: 380px; font: 700 96px/1 var(--num); letter-spacing: 2px; text-transform: uppercase; }
+#card .jp { position: absolute; left: 144px; top: 492px; font: 600 34px/1 var(--jp); color: #cfd3d8; }
+#card .meta { position: absolute; left: 144px; top: 560px; font: 600 24px/1 var(--num); color: var(--dim); letter-spacing: 1px; }
+#card .rule { position: absolute; left: 144px; top: 360px; width: 120px; height: 4px; background: #d9b45c; }
+#card .vs { position: absolute; left: 140px; right: 140px; top: 640px; display: grid; grid-template-columns: 1fr 80px 1fr; align-items: center; }
+#card .vs .t { display: flex; gap: 8px; }
+#card .vs .t.red { justify-content: flex-end; }
+#card .vs img { width: 104px; height: 104px; display: block; }
+#card .vs .x { text-align: center; font: 700 40px/1 var(--num); color: var(--dim); }
+#card .vs .t.blue img { box-shadow: 0 -4px 0 var(--blue) inset; } #card .vs .t.red img { box-shadow: 0 -4px 0 var(--red) inset; }
+
+/* 決着 */
+/* 決着: 左下の勝利カード（参照 t=6775 の位置と大きさ。中央の映像を覆わない） */
+#result { position: absolute; left: 36px; top: 828px; width: 672px; display: none; animation: cardIn .4s cubic-bezier(.2,.7,.1,1); }
+.scene-result #result { display: block; }
+#result .hd { height: 40px; background: #d9c3a0; color: #16130f; font: 700 26px/40px var(--num); letter-spacing: 1px; text-align: center; }
+#result .bd { height: 128px; background: rgba(10,11,14,.94); display: grid; grid-template-columns: 1fr 190px 1fr; align-items: center; }
+#result .tn { font: 700 44px/1 var(--num); text-align: center; color: #8a8f99; }
+#result .tn.win.b { color: var(--blue); } #result .tn.win.r { color: var(--red); }
+#result .du { font: 700 54px/1 var(--num); text-align: center; color: #d9c3a0; }
+#result .cf { position: absolute; right: 10px; bottom: 6px; font: 500 15px/1 var(--jp); color: #9aa0aa; }
+@keyframes cardIn { from { transform: translateX(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* 戦績 */
+#wipe { position: absolute; inset: 0; pointer-events: none; background: #0b0d11; transform: translateX(-101%); }
+#wipe.go { animation: wipe .62s cubic-bezier(.65,0,.35,1); }
+@keyframes wipe { 0% { transform: translateX(-101%); } 45%, 55% { transform: translateX(0); } 100% { transform: translateX(101%); } }
+.who .nm .pn { overflow: hidden; text-overflow: clip; }
+/* 自動ハイライト（OBS の「LoL リプレイ」）: 下に流れる録画には当時の HUD が焼き込まれている。
+   本人視点の枠を重ねると右上の生の小窓が枠に隠れるので、リプレイ中は枠を出さない。左上の札は、当時のスコアの端の文字が欠けて見えないよう幅を取る */
+.scene-replay #replay { min-width: 514px; height: 100px; }
+.scene-replay #replay .mk { height: 100px; }
+
+/* ---------- 観戦の元の上帯の覆い（11/20 の録画で測った位置: 帯 x395..1540・y0..70、時計 x665..1255・y70..103） ---------- */
+#topmask { position: absolute; left: 366px; top: 0; width: 1188px; height: 110px; display: none; pointer-events: none;
+  background: linear-gradient(180deg, rgba(9,11,15,.98) 0%, rgba(9,11,15,.98) 82%, rgba(9,11,15,0) 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%); }
+.layout-broadcast.mode-spectator.scene-live #topmask, .layout-broadcast.mode-spectator.scene-fight #topmask, .layout-broadcast.mode-spectator.scene-objective #topmask, .layout-broadcast.mode-spectator.scene-ending #topmask { display: block; }
+
+/* 覆いの目印（obs.ts の COVER_MARK と同じ並び・位置）。右下 1728-1920 x 1068-1080 に 24x12 の8マス。暗い2色なので画面ではほぼ見えない */
+#covermark { position: absolute; left: 1728px; top: 1068px; width: 192px; height: 12px; display: none; z-index: 60; }
+.scene-waiting #covermark, .scene-stats #covermark, .scene-desk #covermark, .scene-intro #covermark, .scene-picks #covermark { display: flex; }
+#covermark i { width: 24px; height: 12px; background: rgb(12, 12, 12); }
+#covermark i:nth-child(2), #covermark i:nth-child(5), #covermark i:nth-child(6), #covermark i:nth-child(8) { background: rgb(76, 76, 76); }
+
+/* ---- 表・副ルーン・交戦カードの装備列・キルフィード・注目枠の骨組み ---- */
+.center { font-size: 17px; }
+.who .nm { font-size: 16px; }
+.nums .cs { font-size: 15px; top: 9px; }
+.nums .kda { font-size: 16px; top: 31px; }
+.vis b { font-size: 16px; }
+.tk .ks2 { overflow: hidden; }
+.tk .ks2 img { width: 13px; height: 13px; border-radius: 50%; display: block; }
+#strip .card .cx { position: absolute; top: 38px; width: 26px; display: grid; gap: 1px; z-index: 1; }
+#strip .card.b .cx { left: -28px; } #strip .card.r .cx { right: -28px; }
+#strip .card .cx i { position: relative; display: block; width: 26px; height: 26px; box-sizing: border-box; background: rgba(4,5,8,.6); border: 1px solid #3a3f48; }
+#strip .card .cx img { display: block; width: 100%; height: 100%; }
+#strip .card .cx b { position: absolute; right: 1px; bottom: 0; font: 700 12px/1 var(--num); color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+.mode-pov #strip .card .cx { display: none; } /* 本人視点の交戦カードには装備の縦列を出さない（観戦にはある） */
+#killfeed { position: absolute; right: 0; top: 146px; width: 320px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; }
+#killfeed .kf { display: flex; align-items: center; gap: 3px; height: 36px; padding-left: 6px; background: rgba(8,12,20,.55); }
+#killfeed .as { display: flex; gap: 3px; }
+#killfeed .as img { width: 24px; height: 24px; display: block; border: 1px solid rgba(255,255,255,.3); box-sizing: border-box; }
+#killfeed .kr, #killfeed .vc { width: 36px; height: 36px; display: block; border: 1px solid rgba(255,255,255,.4); box-sizing: border-box; }
+#killfeed .sw { width: 30px; height: 36px; display: flex; align-items: center; justify-content: center; background: #1c2a44; color: #c9d4e6; }
+#killfeed .sw svg { width: 20px; height: 20px; }
+#killfeed .bd { width: 6px; height: 36px; display: block; }
+#killfeed .kf.blue .bd { background: var(--blue); } #killfeed .kf.red .bd { background: var(--red); }
+.scene-replay #killfeed, .scene-split-live #killfeed, .scene-split-replay #killfeed, .scene-ending #killfeed, .scene-result #killfeed { display: none; }
+#focus .skel { opacity: .5; }
+#focus .skel .fbar { height: 16px; }
+
+/* ---- round 3 ---- */
+/* 出現までの時間が無い枠は、絵だけの小さな正方形に畳む */
+#objective-timers .timer.off { width: 46px; }
+#objective-timers .timer.off b { display: none; }
+#objective-timers .timer.off .tile { left: 5px; }
+/* 左右の絵枠: 下に独立した名前帯（1行だけ）。補助ラベルは出さない */
+.cam .art { bottom: 34px; }
+.cam .caption { height: 34px; background: #0a0c10; }
+.cam .lbl { font-size: 20px; line-height: 34px; }
+.cam .basis { display: none; }
+/* Lv6 未満は R が未習得なので、絵を出さない中空のリング */
+.ult.unl img, #strip .card .u.unl img { display: none; }
+.ult.unl { background: #05060a; }
+/* 数字の高さを中間に置く */
+.center { font-size: 19px; }
+.who .nm { font-size: 18px; }
+.nums .cs { font-size: 17px; top: 8px; }
+.nums .kda { font-size: 19px; top: 30px; }
+.vis b { font-size: 18px; }
+
+/* ---- round 4 ---- */
+#objective-timers .timer b { font-size: 24px; }
+#objective-timers .timer b.long { font-size: 20px; }
+#killfeed { top: 146px; }
+.tk { grid-template-rows: 20px 14px; gap: 4px; }
+.tk img.ks { width: 20px; height: 20px; }
+.tk .ks2 { width: 14px; height: 14px; }
+.tk .ks2 img { width: 14px; height: 14px; }
+.it.e { box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+/* 最終調整（名前は少し小さく、CS と K/D/A は少し大きい） */
+.who .nm { font-size: 16px; }
+.nums .cs { font-size: 20px; top: 6px; }
+.nums .kda { font-size: 21px; top: 29px; }
+

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>LoL Broadcast Overlay</title>
+<link rel="stylesheet" href="/overlay/hud.css">
+<link rel="stylesheet" href="/overlay/standby.css">
+<link rel="stylesheet" href="/overlay/scenes.css">
+</head>
+<body>
+<div id="stage" class="scene-waiting layout-broadcast">
+  <!-- 観戦の元の上帯を覆う下地（観戦レイアウトの生・交戦だけ） -->
+  <div id="topmask"></div>
+  <!-- 上中央: 2段のスコア帯（区画: x512..1408・y10..107）。下の段の左右にロールの丸い枠、メインの段の両端にシリーズの勝ち数のマス -->
+  <div id="top">
+    <div class="bar">
+      <div class="stripe blue"></div><div class="wins blue"><i></i><i></i><i></i></div>
+      <div class="badge blue"><i class="ic ic-badge"></i></div>
+      <div class="team blue"><div class="tname" data-k="name-ORDER"></div><div class="tsub" data-k="tag-ORDER"></div></div>
+      <div class="stat towers blue"><i class="ic ic-tower"></i><b data-k="towers-ORDER"></b></div>
+      <div class="stat gold blue"><i class="ic ic-coin"></i><b data-k="gold-ORDER"></b><span class="gdiff" data-k="gdiff-ORDER"></span></div>
+      <div class="kills blue" data-k="kills-ORDER"></div>
+      <div class="emblem"><i class="ic ic-emblem"></i></div>
+      <div class="kills red" data-k="kills-CHAOS"></div>
+      <div class="stat gold red"><b data-k="gold-CHAOS"></b><i class="ic ic-coin"></i><span class="gdiff" data-k="gdiff-CHAOS"></span></div>
+      <div class="stat towers red"><b data-k="towers-CHAOS"></b><i class="ic ic-tower"></i></div>
+      <div class="team red"><div class="tname" data-k="name-CHAOS"></div><div class="tsub" data-k="tag-CHAOS"></div></div>
+      <div class="badge red"><i class="ic ic-badge"></i></div>
+      <div class="wins red"><i></i><i></i><i></i></div><div class="stripe red"></div>
+    </div>
+    <div class="row2">
+      <div class="slots blue" data-k="slots-ORDER"><i class="slot"></i><i class="slot"></i><i class="slot"></i><i class="slot"></i><i class="slot"></i></div>
+      <div class="grubs blue"><i class="ic ic-grub"></i><b data-k="grubs-ORDER"></b></div>
+      <div class="drakes blue" data-k="drakes-ORDER"></div>
+      <div class="clock" data-k="clock"></div>
+      <div class="drakes red" data-k="drakes-CHAOS"></div>
+      <div class="grubs red"><b data-k="grubs-CHAOS"></b><i class="ic ic-grub"></i></div>
+      <div class="slots red" data-k="slots-CHAOS"><i class="slot"></i><i class="slot"></i><i class="slot"></i><i class="slot"></i><i class="slot"></i></div>
+    </div>
+  </div>
+  <!-- 左上: オブジェクトタイマー2枠（左=バロン側のピット・右=ドラゴン） -->
+  <div id="objective-timers" hidden></div>
+
+  <!-- バロン効果（獲得側に寄せる） -->
+  <div class="buff baron ORDER" id="buff-ORDER"><i class="ic ic-baron"></i><div class="ppw"><span class="pp"></span><b class="t"></b></div><div class="prog"><i></i></div><div class="tagline">BARON</div></div>
+  <div class="buff baron CHAOS" id="buff-CHAOS"><i class="ic ic-baron"></i><div class="ppw"><span class="pp"></span><b class="t"></b></div><div class="prog"><i></i></div><div class="tagline">BARON</div></div>
+
+  <!-- お知らせ（獲得・破壊）。獲得側の下に出す -->
+  <div id="notices"></div>
+  <div id="killfeed"></div>
+
+  <!-- 下中央: 5対5 -->
+  <div id="table"></div>
+  <div id="strip"></div>
+
+  <!-- 左下: 注目選手 / カメラ枠 -->
+  <div id="focus"><div class="fpatch"><i class="ic ic-emblem mark"></i><div class="pv"></div></div><div class="fpanel"></div><div class="fpromo"></div></div>
+  <!-- 序盤のチーム別ルーン一覧（左からスライド） -->
+  <div id="runes"></div>
+  <div class="cam blue" id="cam-ORDER"><div class="art"></div><div class="caption"><div class="basis"></div><div class="lbl"></div></div></div>
+  <div class="cam red" id="cam-CHAOS"><div class="art"></div><div class="caption"><div class="basis"></div><div class="lbl"></div></div></div>
+  <div id="mapframe"></div>
+
+  <!-- リプレイ札と当時の時計 -->
+  <div id="replay"><div class="mk">JP</div><div class="lbl">REPLAY</div><div class="clk"></div></div>
+  <div id="split"><div class="side left"><span class="lbl"></span><span class="now"></span></div><div class="side right"><span class="lbl"></span><span class="now"></span></div></div>
+
+  <!-- データ停止 -->
+  <div id="stale">データ更新待ち</div>
+  <div id="sim">模擬データ</div>
+
+  <!-- 全画面カード（待機・紹介・デスク・決着・戦績） -->
+  <div id="card"></div>
+  <div id="result"></div>
+  <div id="stats"></div>
+  <!-- 試合後の実況席（上に2人の枠・流れる文字の帯・番組名の帯）。上半分は OBS の下の映像を見せる -->
+  <div id="desk"><div class="back"></div><div class="who l"><i class="sil"></i><span></span></div><div class="who r"><i class="sil"></i><span></span></div><div class="tick"><div class="run"></div></div><div class="name"><i class="ic ic-emblem"></i><b></b></div></div>
+  <!-- 交戦後のデータのグラフ（リプレイ明けの約7秒、下の表の代わりに出す）。測れる値（K/D/A）だけ -->
+  <div id="fightgraph"></div>
+  <!-- 場面の切り替え（暗転＋中央の独自の印）。音は頭だけ（/overlay/sfx/stinger.wav） -->
+  <div id="wipe"><svg class="em" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 6l46 26v56L60 114 14 88V32z" fill="none" stroke="#d9c3a0" stroke-width="3"/><path d="M60 24l30 17v38L60 96 30 79V41z" fill="none" stroke="#d9c3a0" stroke-width="2"/><path d="M60 40l14 8v24l-14 8-14-8V48z" fill="#d9c3a0"/></svg></div>
+  <!-- リプレイへ入る・生へ戻る切り替え（全画面の掃引＋大きな「REPLAY」「LIVE」の帯）。独自の絵だけ。長さ・切り替えの時刻は hud.js の REPLAY_IN / REPLAY_OUT（OBS の切り替えもそれに合わせる） -->
+  <div id="rsw" aria-hidden="true"><i class="ed"></i><i class="pn"></i><div class="ln t"></div><div class="bd"><svg class="hx" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 6l46 26v56L60 114 14 88V32z" fill="none" stroke="currentColor" stroke-width="7"/><path d="M60 40l14 8v24l-14 8-14-8V48z" fill="currentColor"/></svg><span class="cv"><i></i><i></i><i></i></span><b class="w">REPLAY</b><span class="jp">リプレイ</span><span class="dot"></span></div><div class="ln b"></div></div>
+  <!-- 覆いの目印: 全画面で覆う場面（待機・戦績・実況席・紹介・ピック）だけ右下の端に出す。番組サーバーが OBS の Program の画面でこれを探し、覆われたかを確かめる（src/server/obs.ts の COVER_MARK） -->
+  <div id="covermark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+<script src="/overlay/standby.js"></script>
+<script src="/overlay/hud.js"></script>
+</body>
+</html>

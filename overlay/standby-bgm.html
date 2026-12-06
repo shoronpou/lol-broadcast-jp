@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>LoL Standby BGM</title>
+<!--
+  待機画面の BGM。OBS のブラウザーソース「BGM」（CASTER と同じ音の行き先: 配信へ出す／本人の耳へは castroute の門番が守る）で開く。
+  曲は Riot の Creator-Safe プレイリスト（https://soundcloud.com/leagueoflegends/sets/riot-games-creator-safe）を、
+  SoundCloud の公式埋め込みプレーヤー（Widget API）で流すだけ。ダウンロード・再配布はしない（Riot の Creator-Safe の条件）。
+  曲名は「Courtesy of Riot Games」と一緒に待機画面の下帯に出す（クレジットの条件）。
+  音量: 待機（waiting）の間だけ鳴らす。実況が話している間は下げる（ダッキング。ここだけフェード）。
+  止める指示（待機の外・声の経路が安全でない・サーバーとの接続が切れた）は、フェードせずその場で音量 0 にして止める（本人の耳へ漏らさない）。
+  ?static はテスト用（サーバーへつながず、window.__bgm で状態を渡す）。
+-->
+<style>html,body{margin:0;background:transparent;overflow:hidden} iframe{position:absolute;left:-2000px;top:0;width:400px;height:300px;border:0}</style>
+</head>
+<body>
+<iframe id="sc" allow="autoplay; encrypted-media" src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/leagueoflegends/sets/riot-games-creator-safe&auto_play=false&visual=false&show_comments=false"></iframe>
+<script src="https://w.soundcloud.com/player/api.js"></script>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const FULL = Number(q.get("vol") ?? 60), DUCK = Number(q.get("duck") ?? 22);
+  const w = SC.Widget(document.getElementById("sc"));
+  let ready = false, want = { on: false, duck: false }, vol = 0, playing = false, lastTry = 0, sounds = [], order = [], pos = 0, lastSent = "";
+  window.__bgmLog = [];
+  const log = (s) => { window.__bgmLog.push(`${new Date().toISOString().slice(11, 19)} ${s}`); if (window.__bgmLog.length > 50) window.__bgmLog.shift(); };
+
+  // 同じ曲が続かないよう、プレイリストを混ぜて頭から回す（曲の区切りは曲の終わり）
+  function shuffle(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function next() { if (!want.on || !order.length) return; pos = (pos + 1) % order.length; w.skip(order[pos]); }
+  // 止める指示はその場で（フェードしない）
+  function stopNow(why) { vol = 0; window.__bgmVol = 0; if (ready) { w.setVolume(0); w.pause(); } playing = false; log(`stop ${why}`); }
+
+  w.bind(SC.Widget.Events.READY, () => {
+    ready = true; log("ready");
+    w.getSounds((s) => { sounds = s; order = shuffle(s.length); pos = 0; log(`sounds ${s.length}`); });
+    w.setVolume(0);
+  });
+  w.bind(SC.Widget.Events.PLAY, () => { if (!want.on) { stopNow("play-while-off"); return; } playing = true; w.getCurrentSound((s) => { if (s) report(s); }); });
+  w.bind(SC.Widget.Events.PAUSE, () => { playing = false; });
+  w.bind(SC.Widget.Events.FINISH, () => { log("finish"); next(); });
+  w.bind(SC.Widget.Events.ERROR, () => { log("error"); next(); });
+
+  // 今の曲をサーバーへ知らせる（下帯のクレジット用）
+  function report(s) {
+    const now = { title: String(s.title || "").slice(0, 80), artist: String(s.user?.username || "Riot Games").slice(0, 40), url: String(s.permalink_url || "").slice(0, 200) };
+    const key = now.title;
+    if (key === lastSent) return; lastSent = key; log(`play ${now.title}`);
+    window.__bgmNow = now;
+    if (!q.has("static")) fetch("/api/bgm-now", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(now) }).catch(() => {});
+  }
+
+  // 音量は 100ms ごとに目標へ寄せる（フェード 1.5 秒）
+  setInterval(() => {
+    if (!ready) return;
+    const target = want.on ? (want.duck ? DUCK : FULL) : 0;
+    const step = FULL / 15;
+    vol = vol < target ? Math.min(target, vol + step) : Math.max(target, vol - step);
+    w.setVolume(Math.round(vol));
+    // 再生の指示は、PLAY の知らせが来るまで 3 秒おきに出し直す（読み込み中に出した指示は捨てられることがある）
+    if (want.on && !playing && order.length && Date.now() - lastTry > 3000) { lastTry = Date.now(); if (lastSent) w.play(); else { w.skip(order[pos]); w.play(); } log(`try ${pos}`); }
+    if (!want.on && (playing || vol > 0)) stopNow("tick");
+    window.__bgmVol = Math.round(vol);
+  }, 100);
+
+  window.__bgm = (s) => { const was = want.on; want = { on: !!s.on, duck: !!s.duck }; if (was && !want.on) stopNow("off"); };
+  if (!q.has("static")) {
+    const es = new EventSource("/sse");
+    es.onmessage = (ev) => { try { const s = JSON.parse(ev.data); window.__bgm(s.standby?.bgm ?? { on: false, duck: false }); } catch {} };
+    // サーバーが落ちたら止める（待機以外の場面で鳴り続けない）
+    es.onerror = () => { want = { on: false, duck: false }; lastSent = ""; stopNow("sse-error"); };
+  }
+})();
+</script>
+</body>
+</html>

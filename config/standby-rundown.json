@@ -1,0 +1,122 @@
+{
+ "about": "Standby-screen rundown: the order and length (seconds) of the cards shown between games. kind = card type, dur = seconds. Edit freely; src/server/standby.ts documents the shape.",
+ "cardRepeatSec": 180,
+ "blocks": [
+  {
+   "layer": "frame",
+   "cards": [
+    {
+     "kind": "key",
+     "dur": 33
+    },
+    {
+     "kind": "highlight",
+     "dur": 107
+    },
+    {
+     "kind": "recap",
+     "dur": 74
+    },
+    {
+     "kind": "today",
+     "dur": 22
+    }
+   ]
+  },
+  {
+   "layer": "full",
+   "items": [
+    {
+     "kind": "sting",
+     "dur": 26
+    },
+    {
+     "kind": "spot",
+     "dur": 36
+    }
+   ]
+  },
+  {
+   "layer": "frame",
+   "cards": [
+    {
+     "kind": "promo",
+     "dur": 19
+    },
+    {
+     "kind": "patch",
+     "dur": 24
+    },
+    {
+     "kind": "champion",
+     "dur": 27
+    },
+    {
+     "kind": "rank",
+     "dur": 27
+    },
+    {
+     "kind": "promo",
+     "dur": 20
+    },
+    {
+     "kind": "champion",
+     "dur": 16
+    },
+    {
+     "kind": "key",
+     "dur": 18
+    },
+    {
+     "kind": "highlight",
+     "dur": 70
+    },
+    {
+     "kind": "today",
+     "dur": 12
+    },
+    {
+     "kind": "mastery",
+     "dur": 54
+    },
+    {
+     "kind": "recap",
+     "dur": 11
+    }
+   ]
+  },
+  {
+   "layer": "full",
+   "items": [
+    {
+     "kind": "hype",
+     "dur": 34
+    },
+    {
+     "kind": "format",
+     "dur": 160,
+     "speech": true
+    },
+    {
+     "kind": "sting",
+     "dur": 5
+    },
+    {
+     "kind": "desk",
+     "dur": 124,
+     "speech": true
+    },
+    {
+     "kind": "schedule",
+     "dur": 155,
+     "speech": true
+    },
+    {
+     "kind": "standings",
+     "dur": 105,
+     "speech": true
+    }
+   ]
+  }
+ ]
+}

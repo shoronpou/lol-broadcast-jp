@@ -1,0 +1,13 @@
+{
+  "records": [
+    {
+      "rightsId": "example-grant-1",
+      "speaker": "example-speaker",
+      "granted_by": "example-speaker",
+      "date": "2026-01-01",
+      "evidence": "consent/example-evidence.txt",
+      "scope": { "generate": true, "localUse": true, "broadcast": true },
+      "source_clips": [{ "url": "https://example.com/clip", "start": 0, "end": 10 }]
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+[
+{
+"id": "pbp_h1_ref_hcap",
+"text": "さあ序盤、両チームともレーンで落ち着いた立ち上がりです。",
+"caption": "若い男性のスポーツ実況アナウンサー。明るくはっきりした声。落ち着いたテンポで話す。",
+"ref_wav": "caster_pbp_v0.wav",
+"seed": 101,
+"duration_scale": 1.0
+},
+{
+"id": "pbp_h1_ref_fixcap",
+"text": "さあ序盤、両チームともレーンで落ち着いた立ち上がりです。",
+"caption": "若い男性のスポーツ実況アナウンサー。明るくはっきりした声。",
+"ref_wav": "caster_pbp_v0.wav",
+"seed": 101,
+"duration_scale": 1.0
+},
+{
+"id": "pbp_h1_noref_hcap_ds",
+"text": "さあ序盤、両チームともレーンで落ち着いた立ち上がりです。",
+"caption": "若い男性のスポーツ実況アナウンサー。明るくはっきりした声。落ち着いたテンポで話す。",
+"seed": 101,
+"duration_scale": 1.0
+},
+{
+"id": "pbp_h3_ref_hcap",
+"text": "ドラゴン前で睨み合い！ジャングラーが寄ってきた！",
+"caption": "若い男性のスポーツ実況アナウンサー。明るくはっきりした声。テンションが上がってきて、早口で力強く話す。",
+"ref_wav": "caster_pbp_v0.wav",
+"seed": 101,
+"duration_scale": 0.9
+},
+{
+"id": "pbp_h3_ref_fixcap",
+"text": "ドラゴン前で睨み合い！ジャングラーが寄ってきた！",
+"caption": "若い男性のスポーツ実況アナウンサー。明るくはっきりした声。",
+"ref_wav": "caster_pbp_v0.wav",
+"seed": 101,
+"duration_scale": 0.9
+},
+{
+"id": "pbp_h3_noref_hcap_ds",
+"text": "ドラゴン前で睨み合い！ジャングラーが寄ってきた！",
+"caption": "若い男性のスポーツ実況アナウンサー。明るくはっきりした声。テンションが上がってきて、早口で力強く話す。",
+"seed": 101,
+"duration_scale": 0.9
+},
+{
+"id": "pbp_h5_ref_hcap",
+"text": "入った入った！一人落ちる！二人目！これは止まらない！",
+"caption": "若い男性のスポーツ実況アナウンサー。明るくはっきりした声。大歓声に負けない大声で、興奮して叫ぶように早口で実況する。",
+"ref_wav": "caster_pbp_v0.wav",
+"seed": 101,
+"duration_scale": 0.8
+},
+{
+"id": "pbp_h5_ref_fixcap",
+"text": "入った入った！一人落ちる！二人目！これは止まらない！",
+"caption": "若い男性のスポーツ実況アナウンサー。明るくはっきりした声。",
+"ref_wav": "caster_pbp_v0.wav",
+"seed": 101,
+"duration_scale": 0.8
+},
+{
+"id": "pbp_h5_noref_hcap_ds",
+"text": "入った入った！一人落ちる！二人目！これは止まらない！",
+"caption": "若い男性のスポーツ実況アナウンサー。明るくはっきりした声。大歓声に負けない大声で、興奮して叫ぶように早口で実況する。",
+"seed": 101,
+"duration_scale": 0.8
+},
+{
+"id": "col_h1_ref_hcap",
+"text": "今のはミッドが先にプッシュしていたので、ジャングルが自由に動けたんですよね。",
+"caption": "落ち着いた低めの声の男性解説者。分析的に話す。落ち着いたテンポで話す。",
+"ref_wav": "caster_color_v0.wav",
+"seed": 202,
+"duration_scale": 1.0
+},
+{
+"id": "col_h1_ref_fixcap",
+"text": "今のはミッドが先にプッシュしていたので、ジャングルが自由に動けたんですよね。",
+"caption": "落ち着いた低めの声の男性解説者。分析的に話す。",
+"ref_wav": "caster_color_v0.wav",
+"seed": 202,
+"duration_scale": 1.0
+},
+{
+"id": "col_h1_noref_hcap_ds",
+"text": "今のはミッドが先にプッシュしていたので、ジャングルが自由に動けたんですよね。",
+"caption": "落ち着いた低めの声の男性解説者。分析的に話す。落ち着いたテンポで話す。",
+"seed": 202,
+"duration_scale": 1.0
+},
+{
+"id": "col_h3_ref_hcap",
+"text": "いやこれは大きいですよ、ゴールドで言うとほぼ一コア分の差です。",
+"caption": "落ち着いた低めの声の男性解説者。分析的に話す。テンションが上がってきて、早口で力強く話す。",
+"ref_wav": "caster_color_v0.wav",
+"seed": 202,
+"duration_scale": 0.9
+},
+{
+"id": "col_h3_ref_fixcap",
+"text": "いやこれは大きいですよ、ゴールドで言うとほぼ一コア分の差です。",
+"caption": "落ち着いた低めの声の男性解説者。分析的に話す。",
+"ref_wav": "caster_color_v0.wav",
+"seed": 202,
+"duration_scale": 0.9
+},
+{
+"id": "col_h3_noref_hcap_ds",
+"text": "いやこれは大きいですよ、ゴールドで言うとほぼ一コア分の差です。",
+"caption": "落ち着いた低めの声の男性解説者。分析的に話す。テンションが上がってきて、早口で力強く話す。",
+"seed": 202,
+"duration_scale": 0.9
+},
+{
+"id": "col_h5_ref_hcap",
+"text": "うわあ、すごい！今のフラッシュの判断、完璧でした！",
+"caption": "落ち着いた低めの声の男性解説者。分析的に話す。大歓声に負けない大声で、興奮して叫ぶように早口で実況する。",
+"ref_wav": "caster_color_v0.wav",
+"seed": 202,
+"duration_scale": 0.8
+},
+{
+"id": "col_h5_ref_fixcap",
+"text": "うわあ、すごい！今のフラッシュの判断、完璧でした！",
+"caption": "落ち着いた低めの声の男性解説者。分析的に話す。",
+"ref_wav": "caster_color_v0.wav",
+"seed": 202,
+"duration_scale": 0.8
+},
+{
+"id": "col_h5_noref_hcap_ds",
+"text": "うわあ、すごい！今のフラッシュの判断、完璧でした！",
+"caption": "落ち着いた低めの声の男性解説者。分析的に話す。大歓声に負けない大声で、興奮して叫ぶように早口で実況する。",
+"seed": 202,
+"duration_scale": 0.8
+}
+]

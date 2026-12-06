@@ -1,0 +1,233 @@
+@font-face { font-family: "BC"; src: url("/overlay/fonts/BarlowCondensed-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "BC"; src: url("/overlay/fonts/BarlowCondensed-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "BC"; src: url("/overlay/fonts/BarlowCondensed-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "BW"; src: url("/overlay/fonts/Barlow-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "BW"; src: url("/overlay/fonts/Barlow-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "BW"; src: url("/overlay/fonts/Barlow-Bold.ttf"); font-weight: 700; }
+
+:root {
+  --blue: #1a7ee0; --blue-d: #0d4f96; --red: #e2283b; --red-d: #8f1624; --gold: #e8c440;
+  --panel: rgba(13, 15, 19, 0.975); --panel2: rgba(9, 10, 13, 0.985);
+  --line: rgba(255, 255, 255, 0.11); --txt: #ececea; --dim: #9aa0a8;
+  --num: "BC", "Yu Gothic UI", "Meiryo", sans-serif;
+  --nm: "BW", "Yu Gothic UI", "Meiryo", sans-serif;
+  --jp: "BW", "Yu Gothic UI", "Meiryo", sans-serif;
+}
+html, body { margin: 0; padding: 0; overflow: hidden; background: #07090d; }
+html.live, body.live { background: transparent; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; color: var(--txt); font-family: var(--jp); -webkit-font-smoothing: antialiased; overflow: hidden;
+  background: linear-gradient(180deg, #0a0d14 0%, #111724 52%, #0a0c12 100%); }
+#stage * { box-sizing: border-box; }
+#stage[data-phase="LIVE"] { visibility: hidden; }
+#stage[data-phase="LIVE"] ~ * { display: none; }
+
+/* ---------- 背景（独自。映像は使わない） ---------- */
+#bg { position: absolute; inset: 0; }
+#bg .grid { position: absolute; inset: 78px 0 0 0;
+  background: radial-gradient(ellipse 620px 420px at 14% 40%, rgba(26,126,224,.20), transparent 70%), radial-gradient(ellipse 620px 420px at 86% 40%, rgba(226,40,59,.20), transparent 70%),
+    repeating-linear-gradient(60deg, rgba(255,255,255,.022) 0 2px, transparent 2px 56px), repeating-linear-gradient(-60deg, rgba(255,255,255,.022) 0 2px, transparent 2px 56px); }
+#bg .art { position: absolute; top: 78px; width: 520px; height: 640px; overflow: hidden; opacity: .5; }
+#bg .art.blue { left: 0; -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent); mask-image: linear-gradient(90deg, #000 30%, transparent); }
+#bg .art.red { right: 0; -webkit-mask-image: linear-gradient(270deg, #000 30%, transparent); mask-image: linear-gradient(270deg, #000 30%, transparent); }
+#bg .art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; filter: saturate(.8) brightness(.8); }
+#bg .art img:not([src]) { display: none; }
+
+/* ---------- 上の帯 y=0..78 ---------- */
+#top { position: absolute; left: 0; top: 0; width: 1920px; height: 78px; background: var(--panel); border-bottom: 2px solid rgba(255,255,255,.08); }
+#top .brand { position: absolute; left: 28px; top: 0; height: 78px; display: flex; align-items: center; gap: 14px; }
+#top .brand .mark { width: 30px; height: 30px; background: linear-gradient(135deg, var(--blue), var(--red)); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+#top .brand b { font-size: 30px; font-weight: 700; letter-spacing: .06em; }
+#top .brand .sub { font-size: 17px; color: var(--dim); }
+#top .series { position: absolute; left: 520px; top: 0; width: 880px; height: 78px; display: flex; align-items: center; justify-content: center; gap: 26px; }
+#top .tn { font-size: 30px; font-weight: 700; min-width: 250px; }
+#top .tn.blue { text-align: right; color: #6fb2f5; } #top .tn.red { text-align: left; color: #f27a88; }
+#top .score { display: flex; align-items: center; gap: 14px; font-family: var(--num); font-weight: 700; font-size: 52px; line-height: 1; }
+#top .score i { font-style: normal; color: var(--dim); font-weight: 500; }
+#top .meta { position: absolute; right: 28px; top: 0; height: 78px; display: flex; align-items: center; gap: 18px; font-size: 18px; color: var(--dim); }
+#top .meta b { font-family: var(--num); font-size: 34px; color: var(--txt); letter-spacing: .04em; }
+
+/* ---------- 背景の見出し ---------- */
+#head { position: absolute; left: 560px; width: 800px; top: 96px; text-align: center; }
+#head .phase { font-size: 46px; font-weight: 700; letter-spacing: .08em; line-height: 1.2; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+#head .steps { margin-top: 8px; display: flex; justify-content: center; gap: 8px; }
+#head .steps span { font-size: 16px; padding: 3px 12px; border: 1px solid var(--line); color: var(--dim); background: rgba(13,15,19,.8); }
+#head .steps span.on { color: #0b0d12; background: var(--gold); border-color: var(--gold); font-weight: 700; }
+#head .steps span.done { color: var(--txt); border-color: rgba(255,255,255,.3); }
+#timeline { position: absolute; left: 460px; width: 1000px; top: 206px; height: 92px; display: flex; justify-content: center; align-items: flex-end; gap: 4px; }
+#timeline .grp { display: flex; flex-direction: column; align-items: center; margin: 0 14px; }
+#timeline .gl { font-size: 14px; color: var(--dim); margin-bottom: 4px; }
+#timeline .gp { display: flex; gap: 4px; }
+.tp { width: 36px; height: 40px; display: grid; place-items: center; font-family: var(--num); font-weight: 700; font-size: 17px; border: 2px solid; background: rgba(13,15,19,.9); }
+.tp.blue { border-color: var(--blue); color: #7fb8f5; } .tp.red { border-color: var(--red); color: #f58a96; }
+.tp.done.blue { background: var(--blue); color: #fff; } .tp.done.red { background: var(--red); color: #fff; }
+.tp.active { border-color: #fff; color: #fff; transform: scale(1.22); box-shadow: 0 0 14px rgba(255,255,255,.55); animation: tpp 1s ease-in-out infinite alternate; }
+.tp.active.blue { background: var(--blue); } .tp.active.red { background: var(--red); }
+@keyframes tpp { from { box-shadow: 0 0 6px rgba(255,255,255,.3); } to { box-shadow: 0 0 18px rgba(255,255,255,.8); } }
+#callout { position: absolute; left: 460px; width: 1000px; top: 352px; text-align: center; text-shadow: 0 3px 16px rgba(0,0,0,.7); }
+#callout .cl1 { font-size: 78px; font-weight: 700; line-height: 1.1; letter-spacing: .04em; }
+#callout .cl2 { margin-top: 6px; font-size: 38px; font-weight: 700; color: var(--txt); }
+#callout.blue .cl1 { color: #6fb2f5; } #callout.red .cl1 { color: #f27a88; }
+#matchups { position: absolute; left: 610px; width: 700px; top: 500px; display: flex; flex-direction: column; gap: 6px; }
+#matchups .mu { display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center; background: var(--panel); padding: 6px 14px; font-size: 22px; font-weight: 700; }
+#matchups .mu b { text-align: center; color: var(--gold); font-size: 16px; }
+#matchups .mu .l { text-align: right; color: #7fb8f5; } #matchups .mu .r { color: #f58a96; }
+#loadbar { display: none; position: absolute; left: 610px; width: 700px; top: 540px; text-align: center; }
+#loadbar .loading-text { font-size: 30px; font-weight: 700; letter-spacing: .1em; margin-bottom: 18px; }
+#loadbar .bar { height: 10px; background: rgba(255,255,255,.12); overflow: hidden; }
+#loadbar .bar i { display: block; height: 100%; width: 40%; background: linear-gradient(90deg, var(--blue), var(--red)); animation: ld 1.4s linear infinite; }
+@keyframes ld { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+#stage[data-phase="LOADING"] #loadbar { display: block; }
+
+/* ---------- チーム見出し・バン ---------- */
+.teamhead { position: absolute; top: 640px; width: 752px; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: var(--panel); border-left: 6px solid; }
+.teamhead.blue { left: 14px; border-color: var(--blue); } .teamhead.red { left: 1154px; border-color: var(--red); flex-direction: row-reverse; border-left: 0; border-right: 6px solid var(--red); }
+.teamhead b { font-size: 26px; font-weight: 700; } .teamhead span { font-size: 18px; color: var(--dim); }
+.bans { position: absolute; top: 690px; width: 752px; height: 84px; display: flex; gap: 8px; }
+.bans.blue { left: 14px; } .bans.red { left: 1154px; }
+.ban { position: relative; width: 144px; height: 84px; background: var(--panel); border: 2px solid var(--line); overflow: hidden; }
+.ban .bicon { position: absolute; left: 6px; top: 6px; width: 50px; height: 50px; background: #1a1d24; overflow: hidden; }
+.ban .bicon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ban .bicon img:not([src]) { display: none; }
+.ban .bl { position: absolute; left: 64px; top: 6px; font-family: var(--num); font-weight: 600; font-size: 15px; letter-spacing: .06em; color: var(--dim); }
+.ban .bs { position: absolute; left: 64px; top: 26px; font-size: 15px; font-weight: 700; color: var(--dim); }
+.ban .bn { position: absolute; left: 8px; right: 4px; bottom: 6px; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.ban[data-state="locked"] .bicon img { filter: grayscale(1) brightness(.7); }
+.ban[data-state="locked"] .bicon::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent 46%, rgba(226,40,59,.95) 47% 53%, transparent 54%); }
+.ban[data-state="locked"] .bs { color: #f58a96; }
+.ban[data-state="pass"] .bicon { background: repeating-linear-gradient(45deg, #1a1d24 0 6px, #232731 6px 12px); }
+.ban[data-state="pass"] .bs { color: var(--gold); }
+.ban[data-state="hover"] { border-style: dashed; border-color: rgba(255,255,255,.4); }
+.ban[data-state="hover"] .bicon img { opacity: .6; } .ban[data-state="hover"] .bs { color: var(--txt); }
+.ban[data-state="empty"] .bn { color: var(--dim); font-weight: 500; }
+.ban.active { border-color: var(--tc); box-shadow: 0 0 0 1px var(--tc), 0 0 18px var(--tcg); }
+.ban.active .bs { color: #fff; } .ban.active::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 4px; background: var(--tc); }
+.blue { --tc: var(--blue); --tcg: rgba(26,126,224,.7); } .red { --tc: var(--red); --tcg: rgba(226,40,59,.7); }
+
+/* ---------- 下段のピック ---------- */
+.picks { position: absolute; top: 790px; width: 752px; height: 278px; display: flex; gap: 8px; }
+.picks.blue { left: 14px; } .picks.red { left: 1154px; }
+.pick { position: relative; width: 144px; height: 278px; background: linear-gradient(180deg, #151922, #0d0f13); border: 2px solid var(--line); overflow: hidden; }
+.pick .pimg { position: absolute; inset: 0; }
+.pick .pimg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; display: block; }
+.pick .pimg img:not([src]) { display: none; }
+.pick .pimg::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(to top, rgba(5,6,9,.96) 18%, transparent); }
+.pick .pnum { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--num); font-weight: 700; font-size: 110px; color: rgba(255,255,255,.06); }
+.pick .ptop { position: absolute; left: 6px; right: 6px; top: 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
+.pick .plab { font-family: var(--num); font-weight: 700; font-size: 20px; padding: 0 8px; background: rgba(8,9,12,.85); border-bottom: 3px solid var(--tc); line-height: 26px; }
+.pick .prole { font-size: 14px; font-weight: 700; padding: 0 7px; line-height: 26px; color: #0b0d12; background: var(--gold); }
+.pick .pbot { position: absolute; left: 8px; right: 8px; bottom: 14px; }
+.pick .pname { font-size: 22px; font-weight: 700; line-height: 1.15; text-shadow: 0 1px 6px #000; max-height: 52px; overflow: hidden; word-break: break-all; }
+.pick .pname.l2 { font-size: 18px; } .pick .pname.l3 { font-size: 16px; }
+.pick .pplayer { font-size: 13px; color: var(--dim); margin-top: 2px; min-height: 0; }
+.pick .pstat { margin-top: 5px; font-size: 15px; font-weight: 700; color: var(--dim); letter-spacing: .04em; }
+.pick .pbar { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: transparent; }
+.pick[data-state="empty"] .pname { color: var(--dim); font-weight: 500; font-size: 17px; }
+.pick[data-state="hover"] { border-style: dashed; border-color: rgba(255,255,255,.45); }
+.pick[data-state="hover"] .pimg img { opacity: .55; filter: saturate(.5); } .pick[data-state="hover"] .pstat { color: var(--txt); }
+.pick[data-state="locked"] { border-color: var(--tc); } .pick[data-state="locked"] .pbar { background: var(--tc); } .pick[data-state="locked"] .pstat { color: #fff; }
+.pick[data-state="swapPending"] { border-color: var(--gold); box-shadow: 0 0 16px rgba(232,196,64,.5); } .pick[data-state="swapPending"] .pbar { background: var(--gold); } .pick[data-state="swapPending"] .pstat { color: var(--gold); }
+.pick.active { border-color: var(--tc); box-shadow: 0 0 0 2px var(--tc), 0 0 24px var(--tcg); }
+.pick .atab { display: none; position: absolute; left: 0; right: 0; top: 36px; height: 28px; background: var(--tc); font-size: 16px; font-weight: 700; line-height: 28px; text-align: center; color: #fff; letter-spacing: .08em; }
+.pick.active .atab { display: block; animation: ap 1s ease-in-out infinite alternate; }
+@keyframes ap { from { opacity: .75; } to { opacity: 1; } }
+
+/* ---------- 中央: 手番・残り時間・対戦 ---------- */
+#center { position: absolute; left: 778px; top: 790px; width: 364px; height: 278px; background: var(--panel); border: 2px solid rgba(255,255,255,.14); padding: 12px 14px; display: flex; flex-direction: column; }
+#center .phasechip { font-size: 17px; font-weight: 700; color: var(--gold); letter-spacing: .1em; }
+#center .turn { margin-top: 4px; min-height: 72px; display: flex; gap: 8px; align-items: flex-start; }
+#center .turn .arrow { font-size: 24px; line-height: 32px; color: var(--tc, #fff); }
+#center .turn .tt { font-size: 26px; font-weight: 700; line-height: 1.22; }
+#center .turn .tt small { display: block; font-size: 18px; font-weight: 500; color: var(--dim); }
+#center .turn.blue .tt .sn { color: #6fb2f5; } #center .turn.red .tt .sn { color: #f27a88; }
+#center .timer { display: none; align-items: baseline; gap: 4px; position: absolute; right: 14px; top: 10px; }
+#center .timer.on { display: flex; }
+#center .timer b { font-family: var(--num); font-weight: 700; font-size: 58px; line-height: 1; color: var(--gold); text-align: right; }
+#center .timer span { font-size: 20px; color: var(--dim); }
+#center .pips { margin-top: auto; display: flex; flex-direction: column; gap: 4px; }
+#center .prow { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+#center .prow .pl { width: 78px; font-weight: 700; } #center .prow.blue .pl { color: #6fb2f5; } #center .prow.red .pl { color: #f27a88; }
+#center .prow .pp { display: flex; gap: 4px; }
+#center .prow .pp i { width: 24px; height: 12px; border: 2px solid var(--tc); background: transparent; }
+#center .prow .pp i.f { background: var(--tc); }
+#center .prow .pc { font-family: var(--num); font-weight: 700; font-size: 20px; }
+#center .remain { margin-top: 6px; font-size: 18px; font-weight: 700; padding: 4px 0; border-top: 1px solid var(--line); }
+#center .vs { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; font-size: 16px; font-weight: 700; white-space: nowrap; }
+#center .vs i { font-family: var(--num); font-style: normal; color: var(--dim); font-size: 18px; }
+#center .vs .blue { color: #6fb2f5; } #center .vs .red { color: #f27a88; }
+
+#stale { display: none; position: absolute; left: 760px; top: 40px; width: 400px; padding: 8px; text-align: center; background: var(--panel2); border: 2px solid var(--gold); color: var(--gold); font-size: 22px; font-weight: 700; z-index: 9; }
+#stage.stale #stale { display: block; }
+.pick .prole:empty { display: none; }
+
+#center.hastimer .turn { max-width: 228px; }
+
+/* ========== ピック画面の区画 ==========
+   区画（1920x1080）: 上の帯 y0..80／バン帯 y668..772（左右 x0..360・x1560..1920・5枠 72x74）／進行の線 y772..782／
+   ピック帯 y782..1080（縦長 160x298 を左右5枚ずつ・x0..800 と x1120..1920）／中央の試合情報 x798..1122。ロゴ・チーム表示・色・書体は独自 */
+#top { height: 80px; }
+#bg .grid { inset: 80px 0 0 0; } #bg .art { top: 80px; height: 586px; }
+.teamhead { top: 668px; width: 360px; height: 30px; padding: 0 12px; border-left-width: 4px; background: #050608; }
+.teamhead.blue { left: 0; } .teamhead.red { left: 1560px; border-right-width: 4px; }
+.teamhead b { font-size: 19px; letter-spacing: .04em; } .teamhead span { font-size: 12px; }
+.bans { top: 698px; width: 360px; height: 74px; gap: 0; background: #050608; }
+.bans.blue { left: 0; } .bans.red { left: 1560px; }
+.ban { width: 72px; height: 74px; border: 0; border-right: 1px solid rgba(255,255,255,.1); background: #0b0d12; }
+.ban .bicon { inset: 0; left: 0; top: 0; width: 72px; height: 74px; background: #14171e; }
+.ban .bl, .ban .bs, .ban .bn { display: none; }
+.ban[data-state="hover"] { border: 1px dashed rgba(255,255,255,.5); }
+.ban.active { box-shadow: inset 0 0 0 2px var(--tc); } .ban.active::before { display: none; }
+#progress { position: absolute; left: 0; top: 772px; width: 1920px; height: 10px; display: flex; background: #050608; }
+#progress i { display: block; height: 10px; flex: 1; } #progress .b { background: linear-gradient(90deg, #0d4f96, var(--blue)); } #progress .r { background: linear-gradient(90deg, var(--red), #8f1624); }
+
+.picks { top: 782px; width: 800px; height: 298px; gap: 0; }
+.picks.blue { left: 0; } .picks.red { left: 1120px; }
+.pick { width: 160px; height: 298px; border: 0; border-right: 1px solid rgba(255,255,255,.1); }
+.pick[data-state="hover"] { border: 1px dashed rgba(255,255,255,.45); }
+.pick[data-state="locked"] { border: 0; border-right: 1px solid rgba(255,255,255,.1); }
+.pick.active { box-shadow: inset 0 0 0 3px var(--tc); }
+.pick .pimg::after { height: 170px; background: linear-gradient(to top, rgba(4,5,8,.95) 8%, transparent); }
+.pick .pnum { display: none; }
+.pick .ptop { left: 8px; right: 8px; top: 8px; }
+.pick .plab { font-size: 15px; line-height: 20px; padding: 0 6px; border-bottom-width: 2px; }
+.pick .prole { position: absolute; right: 0; bottom: 0; font-size: 13px; padding: 0 6px; line-height: 20px; }
+.pick .pbot { display: contents; }
+.pick .pname, .pick .pname.l2, .pick .pname.l3 { position: absolute; left: 12px; bottom: 16px; writing-mode: sideways-lr; font-family: var(--num); font-size: 34px; font-weight: 700; letter-spacing: .02em; line-height: 1; max-height: 230px; text-transform: uppercase; white-space: nowrap; }
+.pick .pname.l2 { font-size: 28px; } .pick .pname.l3 { font-size: 24px; }
+.pick .pplayer { display: none; }
+.pick .pstat { position: absolute; right: 8px; top: 34px; margin: 0; font-size: 12px; }
+.pick .atab { top: 32px; height: 22px; line-height: 22px; font-size: 13px; }
+
+#center { left: 798px; top: 782px; width: 324px; height: 298px; padding: 0; border: 0; background: #050608; display: block; }
+#center .phasechip { position: absolute; left: 0; right: 0; top: 8px; text-align: center; font-size: 14px; }
+#center .wins { position: absolute; top: 40px; display: flex; gap: 6px; } #center .wins.blue { left: 20px; } #center .wins.red { right: 20px; }
+#center .wins i { width: 24px; height: 12px; border: 2px solid rgba(255,255,255,.8); } #center .wins i.f { background: var(--tc); border-color: var(--tc); }
+#center .sidelab { position: absolute; top: 62px; font: 700 15px/1 var(--num); letter-spacing: .08em; } #center .sidelab.blue { left: 20px; color: #6fb2f5; } #center .sidelab.red { right: 20px; color: #f27a88; }
+#center .arrow { position: absolute; left: 0; right: 0; top: 60px; text-align: center; font-size: 16px; color: var(--gold); }
+#center .turn { position: absolute; left: 20px; right: 20px; top: 88px; min-height: 0; text-align: center; display: block; }
+#center .turn .arrow { display: none; }
+#center .turn .tt { font-size: 19px; line-height: 1.2; } #center .turn .tt small { font-size: 13px; }
+#center .timer { right: 20px; top: 150px; } #center .timer b { font-size: 40px; }
+#center.hastimer .turn { max-width: none; }
+#center .pips { position: absolute; left: 20px; right: 20px; top: 150px; margin: 0; gap: 2px; }
+#center .prow { font-size: 12px; gap: 6px; } #center .prow .pl { width: 96px; } #center .prow .pp i { width: 16px; height: 8px; border-width: 1px; } #center .prow .pc { font-size: 14px; }
+#center .remain { position: absolute; left: 20px; right: 20px; top: 190px; margin: 0; padding: 2px 0; font-size: 13px; text-align: center; }
+#center .vs { position: absolute; left: 14px; right: 14px; top: 220px; margin: 0; }
+#center .vs span { font: 700 26px/1 var(--num); max-width: 120px; overflow: hidden; text-overflow: ellipsis; } #center .vs i { font-size: 16px; }
+#center .cpatch { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 600 15px/1 var(--num); letter-spacing: .06em; }
+/* 最終確認のときは放送と同じく、背景の見出し・進行表・対面表を出さず、ピック帯と中央の試合情報だけにする */
+#stage[data-phase="FINAL"] #head, #stage[data-phase="FINAL"] #timeline, #stage[data-phase="FINAL"] #callout, #stage[data-phase="FINAL"] #matchups { display: none; }
+
+/* ========== 上の帯・ピック枠の表示 ==========
+   上の帯は中身なし。ピック枠の順番号・状態文字は出さず、右チームの縦書き名は右端寄りに（左右対称）、
+   役割は枠の下に小さく。中央は勝敗の枠・サイド・矢印・エンブレム・チーム名・パッチだけにする（確定後） */
+#top .brand, #top .series, #top .meta { visibility: hidden; }
+.pick .pnum, .pick .pstat, .pick .atab { display: none !important; }
+.pick .prole { position: absolute; top: 250px; right: auto; left: 50px; bottom: auto; padding: 2px 6px; font-size: 13px; line-height: 16px; border-radius: 2px; }
+#picks-red .pick .pname, #picks-red .pick .pname.l2, #picks-red .pick .pname.l3 { left: auto; right: 12px; }
+#picks-red .pick .prole { left: auto; right: 50px; }
+#stage[data-phase="FINAL"] #center .phasechip, #stage[data-phase="FINAL"] #center .pips, #stage[data-phase="FINAL"] #center .remain, #stage[data-phase="FINAL"] #center .turn { display: none !important; }
+#stage[data-phase="FINAL"] #center .vs { top: 196px; }
+#stage[data-phase="FINAL"] #center .vs span { font-size: 30px; font-weight: 700; max-width: 140px; }
+#stage[data-phase="FINAL"] #center .cpatch { font-size: 16px; bottom: 14px; }
+.teamhead b { display: block; width: 100%; text-align: center; }
+.teamhead span { display: none; }

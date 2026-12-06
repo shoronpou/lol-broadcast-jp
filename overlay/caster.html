@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>実況音声</title>
+<style>
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  /* 字幕は試聴・検証の明示指定時だけ表示する。 */
+  #cap { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); max-width: 1100px; display: none;
+    font: 600 26px/1.35 "Noto Sans JP", "Yu Gothic UI", sans-serif; color: #fff; text-shadow: 0 0 4px #000, 0 0 2px #000;
+    background: rgba(8,10,14,.62); padding: 6px 16px 8px; border-left: 4px solid #e8c47c; }
+  #cap.color { border-left-color: #7fb6ff; }
+  #cap b { font-size: 15px; color: #e8c47c; margin-right: 10px; letter-spacing: 1px; }
+  #cap.color b { color: #7fb6ff; }
+  body.captions #cap.on { display: block; }
+  /* 合成音声の表記（視聴者に、人の生の声ではないと分かるように。v8 V6.2）と、規約で要るクレジット。声が出ている間だけ右下に小さく */
+  #credit { position: absolute; right: 18px; bottom: 8px; font: 500 13px/1 "Noto Sans JP", "Yu Gothic UI", sans-serif; color: rgba(255,255,255,.72); text-shadow: 0 0 3px #000; display: none; }
+  #credit.on { display: block; }
+  /* 試聴モード（?listen=1）: 普通のブラウザで開いて自分の耳で聞く。ブラウザは操作の前に音を出せないので、クリックで始める。OBS のブラウザソースには付けない */
+  body.listen { background: #10131a; }
+  body.listen #cap { bottom: 40%; }
+  #start { display: none; position: fixed; inset: 0; margin: auto; width: 520px; height: 120px; font: 700 28px "Noto Sans JP", "Yu Gothic UI", sans-serif;
+    background: #e8c47c; color: #10131a; border: 0; border-radius: 10px; cursor: pointer; }
+  body.listen.locked #start { display: block; }
+  #note { display: none; position: fixed; left: 0; right: 0; top: 14px; text-align: center; font: 500 15px "Noto Sans JP", "Yu Gothic UI", sans-serif; color: #c9d1de; }
+  body.listen #note { display: block; }
+</style>
+</head>
+<body>
+<div id="cap"><b></b><span></span></div>
+<div id="credit"></div>
+<button id="start">▶ クリックして試聴を始める（この画面の音はあなたの耳に出ます）</button>
+<div id="note">試聴用の画面です。本番の OBS の「CASTER」には使わないでください。</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const listen = q.get("listen") === "1";
+  if (q.get("captions") === "1" || (listen && q.get("captions") !== "0")) document.body.classList.add("captions");
+  let unlocked = true;
+  if (listen) {
+    unlocked = false;
+    document.body.classList.add("listen", "locked");
+    document.getElementById("start").onclick = async () => {
+      unlocked = true; document.body.classList.remove("locked"); audio.play().catch(() => {});
+      // 試験用サーバー（経路が test）のときだけ、模擬試合を交戦の少し前から流し直す。本番のサーバーでは何も変えない
+      try { const c = await (await fetch("/api/cast")).json(); if (c.route && c.route.state === "test") await fetch("/api/source", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ source: "fixture", mode: "spectator", start: 1470, speed: 1, layout: "broadcast" }) }); } catch {}
+      next();
+    };
+  }
+  const credit = document.getElementById("credit");
+  const cap = document.getElementById("cap");
+  const queue = [];
+  let playing = null, lastGen = null, minEpoch = 0, creditTimer = 0, captionTimer = 0;
+  const seen = new Set(); // 再接続で同じ台詞が2回届いても1回だけ読む（cueId）
+  const played = []; // 確認用: 読んだ台詞と、音が実際に進んだ秒数・受信と再生開始の時刻
+  const dropped = []; // 確認用: 読まずに捨てた台詞と理由
+  const audio = new Audio();
+  audio.volume = 1;
+  function show(m) {
+    clearTimeout(captionTimer);
+    cap.className = `${m.role} on${m.audio ? "" : " mute"}`;
+    const label = m.display || (m.role === "pbp" ? "実況" : "解説");
+    cap.querySelector("b").textContent = label;
+    cap.querySelector("span").textContent = m.text;
+    if (m.audio) {
+      credit.textContent = ["実況・解説は合成音声", m.named ? label : null, m.credit].filter(Boolean).join("　");
+      credit.classList.add("on");
+      clearTimeout(creditTimer); creditTimer = setTimeout(() => credit.classList.remove("on"), 8000);
+    }
+  }
+  function hide() { clearTimeout(captionTimer); cap.className = ""; }
+  function drop(m, why) { dropped.push({ id: m.id, cueId: m.cueId, why, wall: Date.now() }); if (dropped.length > 60) dropped.shift(); }
+  async function next() {
+    if (playing || !unlocked) return;
+    const m = queue.shift();
+    if (!m) return;
+    // 再生直前にもう一度: 停止の合図より前・期限切れは読まない
+    if (m.epoch < minEpoch) { drop(m, "epoch"); return next(); }
+    if (m.playBy && Date.now() > m.playBy) { drop(m, "late"); return next(); }
+    show(m);
+    if (!m.audio) {
+      // 字幕を残しながら音声のキューを進める。無音の台詞が、後続の声を期限切れにしないようにする。
+      const wall = Date.now();
+      played.push({ id: m.id, cueId: m.cueId, role: m.role, text: m.text, audio: false, playedSec: 0, sec: 0, recvAt: m.__recv, startedAt: wall, endedAt: wall });
+      if (played.length > 200) played.shift();
+      captionTimer = setTimeout(hide, Math.max(1500, m.text.length * 110));
+      return next();
+    }
+    playing = m;
+    let startedAt = Date.now();
+    try {
+      audio.src = m.audio;
+      await audio.play();
+      if (playing !== m) return;
+      startedAt = Date.now();
+      await new Promise((r) => { audio.onended = r; audio.onerror = r; audio.__stop = r; setTimeout(r, (m.sec + 1.5) * 1000); });
+      played.push({ id: m.id, cueId: m.cueId, role: m.role, text: m.text, audio: true, playedSec: m.__at ?? audio.currentTime, sec: m.sec, recvAt: m.__recv, startedAt, endedAt: Date.now(), stopped: playing !== m, cut: !!m.__cut });
+    } catch (e) { played.push({ id: m.id, cueId: m.cueId, text: m.text, audio: true, playedSec: 0, error: String(e) }); /* 自動再生の制限など。次へ進む */ }
+    if (played.length > 200) played.shift();
+    if (playing === m) { playing = null; hide(); }
+    setTimeout(next, 60);
+  }
+  /** 停止: 鳴っている声と待っている台詞を両方捨てる（次の台詞を待たない） */
+  function stopAll(epoch, why) {
+    minEpoch = Math.max(minEpoch, epoch);
+    for (const m of queue.splice(0)) drop(m, `stop:${why}`);
+    if (playing) { const p = playing; playing = null; p.__at = audio.currentTime; try { audio.pause(); audio.removeAttribute("src"); audio.load(); } catch {} (audio.__stop || (() => {}))(); }
+    hide(); credit.classList.remove("on");
+  }
+  /** 割り込み: 鳴っている台詞だけを 0.12 秒で落として次へ（待っている台詞は残す） */
+  function cut(id) {
+    const p = playing;
+    const queued = queue.findIndex((m) => m.id === id);
+    if (queued >= 0) drop(queue.splice(queued, 1)[0], "cut");
+    if (!p || p.id !== id || p.__cut) return;
+    p.__cut = true;
+    p.__at = audio.currentTime;
+    const v0 = audio.volume; let k = 0;
+    const iv = setInterval(() => {
+      if (playing !== p) { clearInterval(iv); audio.volume = v0; return; }
+      k++; audio.volume = Math.max(0, v0 * (1 - k / 4));
+      if (k >= 4) { clearInterval(iv); try { audio.pause(); } catch {} audio.volume = v0; (audio.__stop || (() => {}))(); }
+    }, 30);
+  }
+  const es = new EventSource("/cast-sse");
+  es.onerror = () => {
+    stopAll(minEpoch, "sse-error");
+    minEpoch = 0; lastGen = null; seen.clear();
+  };
+  es.addEventListener("cut", (ev) => { const d = JSON.parse(ev.data); cut(d.id); });
+  es.addEventListener("stop", (ev) => { const d = JSON.parse(ev.data); stopAll(d.epoch, d.why); });
+  es.onmessage = (ev) => {
+    const m = JSON.parse(ev.data);
+    m.__recv = Date.now();
+    if (seen.has(m.cueId || m.id)) return;
+    seen.add(m.cueId || m.id); if (seen.size > 500) seen.clear();
+    if (m.epoch < minEpoch) { drop(m, "epoch"); return; }
+    // 別試合の台詞が来たら、残っている前の試合の台詞を捨てる
+    if (lastGen != null && m.gen !== lastGen) stopAll(m.epoch, "generation");
+    lastGen = m.gen;
+    queue.push(m);
+    if (queue.length > 4) for (const d of queue.splice(0, queue.length - 4)) drop(d, "overflow");
+    next();
+  };
+  window.__castQueue = () => ({ queued: queue.length, playing: !!playing, minEpoch, played: played.slice(-60), dropped: dropped.slice(-30) });
+})();
+</script>
+</body>
+</html>
