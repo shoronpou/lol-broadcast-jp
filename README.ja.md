@@ -131,6 +131,8 @@ LOLB_CAST_LLM_MODEL=your-model
 
 lol-broadcast-jp isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
+（訳）lol-broadcast-jp は Riot Games の承認を受けたものではなく、Riot Games や Riot Games の資産の制作・運営に公式に関わる人の見解や意見を反映するものではありません。Riot Games および関連するすべての資産は、Riot Games, Inc. の商標または登録商標です。
+
 スクリーンショットに写るチャンピオン・アイテム・スペルの画像は Data Dragon のものです。このリポジトリには含めず、セットアップのスクリプトが手元へ取得します。
 
 ## 第三者の素材とライセンス
